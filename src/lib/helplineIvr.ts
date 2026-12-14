@@ -1,15 +1,15 @@
-import type { Lang } from './i18n';
+import type { Lang } from './i18n.ts';
 import {
   buildApplicationDraftFromHelpline,
   normalizeDistrictValue,
-} from './draftContinuity';
+} from './draftContinuity.ts';
 import {
   BD_DISTRICTS,
   FIELD_LIMITS,
   type ApplicationDraft,
   type CaseCategory,
   type PublicHelplineAssistResult,
-} from '../types/legalbd';
+} from '../types/legalbd.ts';
 
 export const HELPLINE_IVR_STATES = [
   'Idle',

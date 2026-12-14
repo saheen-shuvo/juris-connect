@@ -26,16 +26,16 @@ import {
   db,
   handleFirestoreError,
   OperationType,
-} from './firebase';
-import { resolveInitialProfileRole } from './permissions';
+} from './firebase.ts';
+import { resolveInitialProfileRole } from './permissions.ts';
 import {
   normalizeMimeType,
   validateFileForCaseStorage,
-} from './storageValidation';
+} from './storageValidation.ts';
 import {
   executeValidatedCaseSubmission,
   validateCaseAiAnalysisForPersistence,
-} from './aiValidation';
+} from './aiValidation.ts';
 import {
   FIELD_LIMITS,
   type AiCaseAnalysis,
@@ -63,7 +63,7 @@ import {
   type UserPrivateInfo,
   type UserProfile,
   type UserRole,
-} from '../types/legalbd';
+} from '../types/legalbd.ts';
 
 
 

@@ -1,5 +1,5 @@
-import { auth } from './firebase';
-import type { PublicHelplineAssistResult } from '../types/legalbd';
+import { auth } from './firebase.ts';
+import type { PublicHelplineAssistResult } from '../types/legalbd.ts';
 
 export class AiClientError extends Error {
   status: number;

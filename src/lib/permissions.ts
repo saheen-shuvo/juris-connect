@@ -1,4 +1,4 @@
-import type { UserProfile, UserRole } from '../types/legalbd';
+import type { UserProfile, UserRole } from '../types/legalbd.ts';
 
 export function canAccessTab(role: UserRole | undefined, tab: string): boolean {
   if (!role) {

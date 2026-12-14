@@ -1,4 +1,4 @@
-import type { UserRole } from '../types/legalbd';
+import type { UserRole } from '../types/legalbd.ts';
 
 export interface DemoAccountPreset {
   role: UserRole;

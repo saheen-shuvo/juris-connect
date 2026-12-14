@@ -10,7 +10,7 @@ import {
   type OfficerCopilotResult,
   type PublicHelplineAssistResult,
   type VoiceIntakeResult,
-} from '../types/legalbd';
+} from '../types/legalbd.ts';
 
 export class AiResponseValidationError extends Error {
   statusCode: number;

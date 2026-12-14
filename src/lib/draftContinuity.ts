@@ -11,9 +11,9 @@ import {
   type IntakeChannel,
   type PublicHelplineAssistResult,
   type UserRole,
-} from '../types/legalbd';
-import { validateCaseAiAnalysisForPersistence } from './aiValidation';
-import { canSubmitCitizenDraft, getDefaultTabForRole } from './permissions';
+} from '../types/legalbd.ts';
+import { validateCaseAiAnalysisForPersistence } from './aiValidation.ts';
+import { canSubmitCitizenDraft, getDefaultTabForRole } from './permissions.ts';
 
 const INTAKE_CHANNEL_SET = new Set<string>(INTAKE_CHANNELS);
 const CASE_CATEGORY_SET = new Set<string>(CASE_CATEGORIES);
