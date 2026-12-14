@@ -536,3 +536,27 @@ export function speakIvrPromptSafely(
     return false;
   }
 }
+
+export function pauseIvrSpeechSafely(): boolean {
+  try {
+    if (isSpeechSynthesisSupported() && window.speechSynthesis.speaking) {
+      window.speechSynthesis.pause();
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export function resumeIvrSpeechSafely(): boolean {
+  try {
+    if (isSpeechSynthesisSupported() && window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}

@@ -43,6 +43,8 @@ import {
   HELPLINE_IVR_MENU_OPTIONS,
   isSpeechSynthesisSupported,
   isUrgentSafetyTopicOrText,
+  pauseIvrSpeechSafely,
+  resumeIvrSpeechSafely,
   selectServiceMenuOption,
   speakIvrPromptSafely,
   stepBackIvrContext,
@@ -281,6 +283,14 @@ export function useHelplineSimulatorState({
 
   const repeatCurrentPrompt = useCallback(() => {
     setRepeatNonce((n) => n + 1);
+  }, []);
+
+  const pauseSpeech = useCallback(() => {
+    pauseIvrSpeechSafely();
+  }, []);
+
+  const resumeSpeech = useCallback(() => {
+    resumeIvrSpeechSafely();
   }, []);
 
   const toggleMute = useCallback(() => {
@@ -671,6 +681,8 @@ export function useHelplineSimulatorState({
     endCall,
     goBack,
     repeatCurrentPrompt,
+    pauseSpeech,
+    resumeSpeech,
     toggleMute,
     selectLanguage,
     selectMenuKey,
@@ -801,7 +813,21 @@ export const Helpline16699Simulator: React.FC<Helpline16699SimulatorProps> = ({
             className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white dark:bg-[#103228] border border-[#B5E2D1] dark:border-[#1D5242] text-[#0A2E23] dark:text-emerald-100 font-medium cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
-            <span>{isBn ? 'পুনরায় শুনুন' : 'Repeat'}</span>
+            <span>{isBn ? 'পুনরায়' : 'Repeat'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={sim.pauseSpeech}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white dark:bg-[#103228] border border-[#B5E2D1] dark:border-[#1D5242] text-[#0A2E23] dark:text-emerald-100 font-medium cursor-pointer"
+          >
+            <span>{isBn ? 'বিরতি' : 'Pause'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={sim.resumeSpeech}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white dark:bg-[#103228] border border-[#B5E2D1] dark:border-[#1D5242] text-[#0A2E23] dark:text-emerald-100 font-medium cursor-pointer"
+          >
+            <span>{isBn ? 'চালু' : 'Resume'}</span>
           </button>
           <button
             type="button"
@@ -810,7 +836,7 @@ export const Helpline16699Simulator: React.FC<Helpline16699SimulatorProps> = ({
             className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white dark:bg-[#103228] border border-[#B5E2D1] dark:border-[#1D5242] text-[#0A2E23] dark:text-emerald-100 font-medium cursor-pointer"
           >
             {sim.voiceMuted ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
-            <span>{sim.voiceMuted ? (isBn ? 'মিউট' : 'Muted') : isBn ? 'ভয়েস চালু' : 'Voice On'}</span>
+            <span>{sim.voiceMuted ? (isBn ? 'মিউট' : 'Muted') : isBn ? 'ভয়েস' : 'Voice'}</span>
           </button>
         </div>
       </div>
