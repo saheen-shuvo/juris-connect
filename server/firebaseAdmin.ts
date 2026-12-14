@@ -47,21 +47,31 @@ export function getAdminApp() {
 
   const serviceAccountRaw =
     process.env.FIREBASE_SERVICE_ACCOUNT_KEY || process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-  if (serviceAccountRaw) {
-    let parsed: Record<string, unknown>;
+  if (serviceAccountRaw && serviceAccountRaw.trim().length > 0) {
+    let jsonStr = serviceAccountRaw.trim();
     try {
-      const cleaned = serviceAccountRaw.replace(/\\n/g, '\n');
-      parsed = JSON.parse(cleaned) as Record<string, unknown>;
+      if (fs.existsSync(jsonStr)) {
+        jsonStr = fs.readFileSync(jsonStr, 'utf8');
+      }
+      if (jsonStr.startsWith('{')) {
+        const cleaned = jsonStr.replace(/\\n/g, '\n');
+        const parsed = JSON.parse(cleaned) as Record<string, unknown>;
+        adminApp = initializeApp({
+          credential: cert(parsed),
+          projectId,
+        });
+        return adminApp;
+      } else {
+        console.warn(
+          '[FirebaseAdmin] Warning: FIREBASE_SERVICE_ACCOUNT_KEY is not valid JSON or file path. Falling back to applicationDefault().'
+        );
+      }
     } catch (err) {
-      throw new Error(
-        `Invalid FIREBASE_SERVICE_ACCOUNT_KEY configuration: ${err instanceof Error ? err.message : 'parse error'}`
+      console.error(
+        '[FirebaseAdmin] Error parsing service account credential, falling back to applicationDefault():',
+        err instanceof Error ? err.message : err
       );
     }
-    adminApp = initializeApp({
-      credential: cert(parsed),
-      projectId,
-    });
-    return adminApp;
   }
 
   adminApp = initializeApp({
