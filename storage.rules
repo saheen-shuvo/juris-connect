@@ -1,0 +1,129 @@
+rules_version = '2';
+
+// JurisConnect — Firebase Storage Security Rules
+//
+// NAMED FIRESTORE DATABASE LIMITATION NOTE:
+// JurisConnect stores case records and user roles in the named Firestore database
+// `ai-studio-6409f6f3-54c9-461e-b567-8867d54369c6` (not `(default)`).
+// Firebase Storage Security Rules cross-service `firestore.get()` / `firestore.exists()`
+// calls only support `(default)` and cannot query a named Firestore database.
+//
+// Security Policy:
+// 1. Default-deny catch-all (`allow read, write: if false`) for all unlisted paths.
+// 2. Directory listing (`allow list`) and evidence mutation (`allow update, delete`)
+//    are strictly denied (`if false`).
+// 3. Direct Storage SDK reads (`allow get`) do NOT trust client-controlled `caseOwnerUid`
+//    or `uploadedByUid` metadata; direct reads are restricted strictly to the verified
+//    primary administrator (`email_verified == true`), while citizens, UDC users, DLAO
+//    officers, staff, and assigned lawyers/mediators read via the RBAC-enforced server
+//    proxy (`GET /api/storage/documents/:caseId/:docId`).
+// 4. Frontend uploads are routed exclusively through `POST /api/storage/documents/:caseId`,
+//    which verifies case authorization in the named Firestore database, inspects actual
+//    file magic-byte signatures, generates server-trusted metadata/paths, and writes the
+//    Firestore document atomically. Because the Starter-Tier backend uploads with the
+//    caller's verified Firebase ID token (without Admin IAM service-account credentials),
+//    `allow create` enforces authentication, path format, 15 MB cap, strict MIME allowlist,
+//    and `uploadedByUid == request.auth.uid` as a defense-in-depth boundary.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Global Safety Net (Default Deny for all unlisted paths & directory listings)
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'saheenshuvo182@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidFileName(fileName) {
+      return fileName is string
+        && fileName.size() >= 1
+        && fileName.size() <= 200
+        && !fileName.matches('.*\\.\\..*')
+        && fileName.matches('^[a-zA-Z0-9._\\-]+$');
+    }
+
+    function isAllowedDocumentContentType(ct) {
+      return ct in [
+        'application/pdf',
+        'image/jpeg',
+        'image/png',
+        'image/webp'
+      ];
+    }
+
+    function isAllowedAudioContentType(ct) {
+      return ct in [
+        'audio/webm',
+        'audio/mp4',
+        'audio/mpeg',
+        'audio/mp3',
+        'audio/wav',
+        'audio/x-wav',
+        'audio/ogg',
+        'audio/aac',
+        'audio/flac',
+        'audio/m4a',
+        'audio/x-m4a'
+      ];
+    }
+
+    function isAllowedCaseContentType(ct) {
+      return ct is string
+        && (isAllowedDocumentContentType(ct) || isAllowedAudioContentType(ct));
+    }
+
+    function isWithinMaxUploadSize() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 15 * 1024 * 1024;
+    }
+
+    function hasValidUploadMetadata(caseId) {
+      return request.resource != null
+        && request.resource.metadata != null
+        && request.resource.metadata.caseId == caseId
+        && request.resource.metadata.uploadedByUid == request.auth.uid;
+    }
+
+    // Legal Aid Case Evidence & VoiceBridge Audio: cases/{caseId}/{fileName}
+    match /cases/{caseId}/{fileName} {
+      // Directory listing of Storage prefixes is strictly denied
+      allow list: if false;
+
+      // Direct Storage SDK reads allowed ONLY via non-client-controlled JWT claim verification.
+      // All case participants & authorized officers retrieve documents via GET /api/storage/documents/:caseId/:docId.
+      allow get: if isSignedIn()
+        && isValidId(caseId)
+        && isValidFileName(fileName)
+        && isBootstrappedAdmin();
+
+      // New uploads only (create); prevents overwriting existing evidence objects.
+      // Enforces auth, path structure, 15 MB cap, strict MIME allowlist, and uploader UID match.
+      allow create: if isSignedIn()
+        && isValidId(caseId)
+        && isValidFileName(fileName)
+        && isWithinMaxUploadSize()
+        && isAllowedCaseContentType(request.resource.contentType)
+        && hasValidUploadMetadata(caseId);
+
+      // Evidence files are immutable after upload
+      allow update, delete: if false;
+    }
+  }
+}

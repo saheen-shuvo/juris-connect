@@ -1,0 +1,509 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'saheenshuvo182@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function userExists() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function currentUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isDlaoOfficer() {
+      return isAdmin() || (userExists() && currentUserRole() == 'dlao');
+    }
+
+    // Validation Blueprints
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'district', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'role', 'district', 'specialization', 'barCouncilId', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 120
+        && data.role in ['citizen', 'dlao', 'lawyer', 'mediator', 'admin']
+        && data.district is string && data.district.size() >= 2 && data.district.size() <= 60
+        && (!('specialization' in data) || (data.specialization is string && data.specialization.size() <= 120))
+        && (!('barCouncilId' in data) || (data.barCouncilId is string && data.barCouncilId.size() <= 64))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data) {
+      return data.keys().hasAll(['uid', 'safeContactPreferred', 'informedConsent', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'phone', 'nidLast4', 'address', 'safeContactPreferred', 'informedConsent', 'updatedAt'])
+        && isValidId(data.uid)
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 32))
+        && (!('nidLast4' in data) || (data.nidLast4 is string && data.nidLast4.size() <= 10))
+        && (!('address' in data) || (data.address is string && data.address.size() <= 300))
+        && data.safeContactPreferred is bool
+        && data.informedConsent is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLegalCase(data) {
+      return data.keys().hasAll([
+          'caseCode', 'applicantUid', 'applicantName', 'channel', 'district',
+          'category', 'priority', 'status', 'title', 'summary',
+          'eligibilityVerified', 'consentConfirmed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'caseCode', 'applicantUid', 'applicantName', 'channel', 'district',
+          'transferredFromDistrict', 'category', 'priority', 'status', 'title', 'summary',
+          'eligibilityVerified', 'consentConfirmed', 'assignedLawyerUid', 'assignedLawyerName',
+          'assignedMediatorUid', 'assignedMediatorName', 'nextHearingDate',
+          'aiRiskLevel', 'aiConfidence', 'aiSummary', 'aiNextSteps', 'missingDocs', 'createdAt', 'updatedAt'
+        ])
+        && data.caseCode is string && data.caseCode.size() >= 6 && data.caseCode.size() <= 32 && data.caseCode.matches('^[A-Z0-9\\-]+$')
+        && isValidId(data.applicantUid)
+        && data.applicantName is string && data.applicantName.size() >= 2 && data.applicantName.size() <= 120
+        && data.channel in ['Web', 'Helpline-16699', 'USSD-*16699#', 'UDC-Kiosk', 'DLAO-Referral']
+        && data.district is string && data.district.size() >= 2 && data.district.size() <= 60
+        && (!('transferredFromDistrict' in data) || (data.transferredFromDistrict is string && data.transferredFromDistrict.size() <= 60))
+        && data.category in [
+          'Family & Maintenance', 'Land & Property', 'Labor & Wages',
+          'Domestic Violence', 'Criminal Defense', 'Consumer & Civil'
+        ]
+        && data.priority in ['Normal', 'High', 'Urgent']
+        && data.status in ['Submitted', 'Under Review', 'Assigned', 'Mediation', 'Hearing', 'Resolved', 'Referred']
+        && data.title is string && data.title.size() >= 4 && data.title.size() <= 160
+        && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 2000
+        && data.eligibilityVerified is bool
+        && data.consentConfirmed is bool
+        && (!('assignedLawyerUid' in data) || (data.assignedLawyerUid is string && data.assignedLawyerUid.size() <= 128))
+        && (!('assignedLawyerName' in data) || (data.assignedLawyerName is string && data.assignedLawyerName.size() <= 120))
+        && (!('assignedMediatorUid' in data) || (data.assignedMediatorUid is string && data.assignedMediatorUid.size() <= 128))
+        && (!('assignedMediatorName' in data) || (data.assignedMediatorName is string && data.assignedMediatorName.size() <= 120))
+        && (!('nextHearingDate' in data) || (data.nextHearingDate is string && data.nextHearingDate.size() <= 40))
+        && (!('aiRiskLevel' in data) || (data.aiRiskLevel is string && data.aiRiskLevel.size() <= 32))
+        && (!('aiConfidence' in data) || (data.aiConfidence is string && data.aiConfidence.size() <= 40))
+        && (!('aiSummary' in data) || (data.aiSummary is string && data.aiSummary.size() <= 1200))
+        && (!('aiNextSteps' in data) || (data.aiNextSteps is string && data.aiNextSteps.size() <= 600))
+        && (!('missingDocs' in data) || (data.missingDocs is list && data.missingDocs.size() <= 10 && (data.missingDocs.size() == 0 || data.missingDocs[0] is string)))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTimelineEvent(data) {
+      return data.keys().hasAll(['caseId', 'caseOwnerUid', 'actorUid', 'actorName', 'actorRole', 'eventType', 'note', 'createdAt'])
+        && data.keys().hasOnly(['caseId', 'caseOwnerUid', 'actorUid', 'actorName', 'actorRole', 'eventType', 'note', 'documentTitle', 'createdAt'])
+        && isValidId(data.caseId)
+        && isValidId(data.caseOwnerUid)
+        && isValidId(data.actorUid)
+        && data.actorName is string && data.actorName.size() >= 2 && data.actorName.size() <= 120
+        && data.actorRole is string && data.actorRole.size() >= 2 && data.actorRole.size() <= 32
+        && data.eventType in ['Application', 'Verification', 'Assignment', 'Hearing', 'Mediation', 'Referral', 'Document', 'Resolution']
+        && data.note is string && data.note.size() >= 2 && data.note.size() <= 1000
+        && (!('documentTitle' in data) || (data.documentTitle is string && data.documentTitle.size() <= 160))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMediation(data) {
+      return data.keys().hasAll([
+          'caseId', 'caseCode', 'applicantUid', 'district', 'mediatorUid',
+          'mediatorName', 'scheduledAt', 'mode', 'status',
+          'citizenConfirmed', 'respondentConfirmed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'caseId', 'caseCode', 'applicantUid', 'district', 'mediatorUid',
+          'mediatorName', 'scheduledAt', 'mode', 'status',
+          'citizenConfirmed', 'respondentConfirmed', 'settlementTerms', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.caseId)
+        && data.caseCode is string && data.caseCode.size() >= 6 && data.caseCode.size() <= 32
+        && isValidId(data.applicantUid)
+        && data.district is string && data.district.size() >= 2 && data.district.size() <= 60
+        && isValidId(data.mediatorUid)
+        && data.mediatorName is string && data.mediatorName.size() >= 2 && data.mediatorName.size() <= 120
+        && data.scheduledAt is string && data.scheduledAt.size() >= 4 && data.scheduledAt.size() <= 40
+        && data.mode in ['In-Person DLAO', 'Hybrid Video', 'UDC Room']
+        && data.status in ['Scheduled', 'In Progress', 'Settled', 'Adjourned', 'Failed']
+        && data.citizenConfirmed is bool
+        && data.respondentConfirmed is bool
+        && (!('settlementTerms' in data) || (data.settlementTerms is string && data.settlementTerms.size() <= 2000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReferral(data) {
+      return data.keys().hasAll([
+          'caseId', 'caseCode', 'fromDistrict', 'toDistrict', 'reason',
+          'requestedByUid', 'requestedByName', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'caseId', 'caseCode', 'fromDistrict', 'toDistrict', 'reason',
+          'requestedByUid', 'requestedByName', 'status', 'acknowledgedByName', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.caseId)
+        && data.caseCode is string && data.caseCode.size() >= 6 && data.caseCode.size() <= 32
+        && data.fromDistrict is string && data.fromDistrict.size() >= 2 && data.fromDistrict.size() <= 60
+        && data.toDistrict is string && data.toDistrict.size() >= 2 && data.toDistrict.size() <= 60
+        && data.reason is string && data.reason.size() >= 4 && data.reason.size() <= 600
+        && isValidId(data.requestedByUid)
+        && data.requestedByName is string && data.requestedByName.size() >= 2 && data.requestedByName.size() <= 120
+        && data.status in ['Pending', 'Accepted', 'Completed', 'Declined']
+        && (!('acknowledgedByName' in data) || (data.acknowledgedByName is string && data.acknowledgedByName.size() <= 120))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCommitteeDecision(data) {
+      return data.keys().hasAll([
+          'title', 'district', 'meetingDate', 'resolution',
+          'exceptionType', 'status', 'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'district', 'meetingDate', 'resolution',
+          'exceptionType', 'status', 'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 160
+        && data.district is string && data.district.size() >= 2 && data.district.size() <= 60
+        && data.meetingDate is string && data.meetingDate.size() >= 4 && data.meetingDate.size() <= 40
+        && data.resolution is string && data.resolution.size() >= 5 && data.resolution.size() <= 1200
+        && data.exceptionType in ['Committee Resolution', 'Overdue Escalation', 'Citizen Complaint', 'Policy Directive']
+        && data.status in ['Open', 'Actioned', 'Closed']
+        && isValidId(data.createdByUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['actorUid', 'actorName', 'actorRole', 'action', 'targetType', 'targetId', 'details', 'createdAt'])
+        && data.keys().hasOnly(['actorUid', 'actorName', 'actorRole', 'action', 'targetType', 'targetId', 'details', 'createdAt'])
+        && isValidId(data.actorUid)
+        && data.actorName is string && data.actorName.size() >= 2 && data.actorName.size() <= 120
+        && data.actorRole is string && data.actorRole.size() >= 2 && data.actorRole.size() <= 32
+        && data.action is string && data.action.size() >= 2 && data.action.size() <= 120
+        && data.targetType is string && data.targetType.size() >= 2 && data.targetType.size() <= 60
+        && data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128
+        && data.details is string && data.details.size() >= 2 && data.details.size() <= 500
+        && data.createdAt is timestamp;
+    }
+
+    // Admins registry
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create, update, delete: if isBootstrappedAdmin() && isValidId(adminId);
+    }
+
+    // Users & PII-Isolated Private Subcollection
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (
+        request.auth.uid == userId || isAdmin() || existing().role in ['lawyer', 'mediator', 'dlao']
+      );
+      allow list: if isSignedIn() && (
+        isBootstrappedAdmin() || resource.data.uid == request.auth.uid || resource.data.role in ['lawyer', 'mediator', 'dlao']
+      );
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (request.auth.uid == userId && incoming().role in ['citizen', 'dlao', 'lawyer', 'mediator'])
+          || isAdmin()
+        );
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            request.auth.uid == userId
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'district', 'specialization', 'barCouncilId', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+
+      match /private/info {
+        allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+        allow list: if false;
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidUserPrivateInfo(incoming())
+          && incoming().uid == userId
+          && incoming().updatedAt == request.time
+          && (request.auth.uid == userId || isAdmin());
+        allow update: if isSignedIn()
+          && isValidId(userId)
+          && isValidUserPrivateInfo(incoming())
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && (request.auth.uid == userId || isAdmin())
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'email', 'phone', 'nidLast4', 'address', 'safeContactPreferred', 'informedConsent', 'updatedAt'
+          ]);
+        allow delete: if isAdmin() && isValidId(userId);
+      }
+    }
+
+    // Unified Legal Aid Cases
+    match /cases/{caseId} {
+      allow get: if isSignedIn() && isValidId(caseId) && (
+        isDlaoOfficer()
+        || existing().applicantUid == request.auth.uid
+        || existing().assignedLawyerUid == request.auth.uid
+        || existing().assignedMediatorUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isBootstrappedAdmin()
+        || resource.data.applicantUid == request.auth.uid
+        || resource.data.assignedLawyerUid == request.auth.uid
+        || resource.data.assignedMediatorUid == request.auth.uid
+      );
+      allow create: if isSignedIn()
+        && isValidId(caseId)
+        && isValidLegalCase(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            incoming().applicantUid == request.auth.uid
+            && incoming().status == 'Submitted'
+            && incoming().eligibilityVerified == false
+            && incoming().consentConfirmed == true
+          )
+        );
+      allow update: if isSignedIn()
+        && isValidId(caseId)
+        && isValidLegalCase(incoming())
+        && incoming().applicantUid == existing().applicantUid
+        && incoming().caseCode == existing().caseCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().status != 'Resolved' && (
+              (
+                existing().applicantUid == request.auth.uid
+                && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'summary', 'priority', 'aiRiskLevel', 'aiConfidence', 'aiSummary', 'aiNextSteps', 'missingDocs', 'updatedAt'])
+              )
+              || (
+                isDlaoOfficer()
+                && incoming().diff(existing()).affectedKeys().hasOnly([
+                  'status', 'priority', 'eligibilityVerified', 'assignedLawyerUid', 'assignedLawyerName',
+                  'assignedMediatorUid', 'assignedMediatorName', 'nextHearingDate', 'district',
+                  'transferredFromDistrict', 'aiRiskLevel', 'aiConfidence', 'aiSummary', 'aiNextSteps', 'missingDocs', 'updatedAt'
+                ])
+              )
+              || (
+                existing().assignedLawyerUid == request.auth.uid
+                && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'nextHearingDate', 'aiSummary', 'missingDocs', 'updatedAt'])
+              )
+              || (
+                existing().assignedMediatorUid == request.auth.uid
+                && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+              )
+            )
+          )
+        );
+      allow delete: if isAdmin() && isValidId(caseId);
+
+      // Master Gate Subcollection: Case Timeline Events
+      match /timeline/{eventId} {
+        allow get: if isSignedIn()
+          && isValidId(caseId)
+          && isValidId(eventId)
+          && exists(/databases/$(database)/documents/cases/$(caseId))
+          && (
+            isDlaoOfficer()
+            || get(/databases/$(database)/documents/cases/$(caseId)).data.applicantUid == request.auth.uid
+            || get(/databases/$(database)/documents/cases/$(caseId)).data.assignedLawyerUid == request.auth.uid
+            || get(/databases/$(database)/documents/cases/$(caseId)).data.assignedMediatorUid == request.auth.uid
+          );
+        allow list: if isSignedIn() && (
+          isBootstrappedAdmin() || resource.data.actorUid == request.auth.uid || resource.data.caseOwnerUid == request.auth.uid
+        );
+        allow create: if isSignedIn()
+          && isValidId(caseId)
+          && isValidId(eventId)
+          && isValidTimelineEvent(incoming())
+          && existsAfter(/databases/$(database)/documents/cases/$(caseId))
+          && incoming().caseId == caseId
+          && incoming().caseOwnerUid == getAfter(/databases/$(database)/documents/cases/$(caseId)).data.applicantUid
+          && incoming().actorUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && (
+            isDlaoOfficer()
+            || getAfter(/databases/$(database)/documents/cases/$(caseId)).data.applicantUid == request.auth.uid
+            || getAfter(/databases/$(database)/documents/cases/$(caseId)).data.assignedLawyerUid == request.auth.uid
+            || getAfter(/databases/$(database)/documents/cases/$(caseId)).data.assignedMediatorUid == request.auth.uid
+          );
+        allow update, delete: if false;
+      }
+    }
+
+    // Digital Mediation & Dispute Resolution
+    match /mediations/{mediationId} {
+      allow get: if isSignedIn() && isValidId(mediationId) && (
+        isDlaoOfficer()
+        || existing().applicantUid == request.auth.uid
+        || existing().mediatorUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isBootstrappedAdmin()
+        || resource.data.applicantUid == request.auth.uid
+        || resource.data.mediatorUid == request.auth.uid
+      );
+      allow create: if isSignedIn()
+        && isValidId(mediationId)
+        && isValidMediation(incoming())
+        && existsAfter(/databases/$(database)/documents/cases/$(incoming().caseId))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isDlaoOfficer() || incoming().applicantUid == request.auth.uid);
+      allow update: if isSignedIn()
+        && isValidId(mediationId)
+        && isValidMediation(incoming())
+        && incoming().caseId == existing().caseId
+        && incoming().caseCode == existing().caseCode
+        && incoming().applicantUid == existing().applicantUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().status != 'Settled' && (
+              (
+                existing().applicantUid == request.auth.uid
+                && incoming().diff(existing()).affectedKeys().hasOnly(['citizenConfirmed', 'updatedAt'])
+              )
+              || (
+                (existing().mediatorUid == request.auth.uid || isDlaoOfficer())
+                && incoming().diff(existing()).affectedKeys().hasOnly([
+                  'status', 'scheduledAt', 'mode', 'respondentConfirmed', 'settlementTerms', 'updatedAt'
+                ])
+              )
+            )
+          )
+        );
+      allow delete: if isAdmin() && isValidId(mediationId);
+    }
+
+    // Inter-District Referrals & Case Transfers
+    match /referrals/{referralId} {
+      allow get: if isSignedIn() && isValidId(referralId) && (
+        isDlaoOfficer() || existing().requestedByUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isBootstrappedAdmin() || resource.data.requestedByUid == request.auth.uid
+      );
+      allow create: if isSignedIn()
+        && isValidId(referralId)
+        && isValidReferral(incoming())
+        && existsAfter(/databases/$(database)/documents/cases/$(incoming().caseId))
+        && incoming().requestedByUid == request.auth.uid
+        && incoming().status == 'Pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isDlaoOfficer();
+      allow update: if isSignedIn()
+        && isValidId(referralId)
+        && isValidReferral(incoming())
+        && incoming().caseId == existing().caseId
+        && incoming().caseCode == existing().caseCode
+        && incoming().requestedByUid == existing().requestedByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().status != 'Completed'
+            && isDlaoOfficer()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'acknowledgedByName', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(referralId);
+    }
+
+    // District Legal Aid Committee Decisions & Exceptions
+    match /committeeDecisions/{decisionId} {
+      allow get: if isSignedIn() && isValidId(decisionId) && (
+        isDlaoOfficer() || existing().createdByUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isBootstrappedAdmin() || resource.data.createdByUid == request.auth.uid
+      );
+      allow create: if isSignedIn()
+        && isValidId(decisionId)
+        && isValidCommitteeDecision(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isDlaoOfficer();
+      allow update: if isSignedIn()
+        && isValidId(decisionId)
+        && isValidCommitteeDecision(incoming())
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().status != 'Closed'
+            && isDlaoOfficer()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'resolution', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(decisionId);
+    }
+
+    // Immutable Activity Audit Trail
+    match /auditLogs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && (
+        isAdmin() || existing().actorUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isBootstrappedAdmin() || resource.data.actorUid == request.auth.uid
+      );
+      allow create: if isSignedIn()
+        && isValidId(logId)
+        && isValidAuditLog(incoming())
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

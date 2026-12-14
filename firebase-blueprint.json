@@ -1,0 +1,669 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Operational user profile for citizens, DLAO officers, panel lawyers, mediators, and supervisory admins without PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "minLength": 2
+        },
+        "role": {
+          "type": "string",
+          "enum": ["citizen", "dlao", "udc", "lawyer", "chairman", "case_support", "mediator", "admin"]
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "specialization": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "barCouncilId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "role", "district", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "PII-isolated private user contact and consent record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "nidLast4": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "safeContactPreferred": {
+          "type": "boolean"
+        },
+        "informedConsent": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "safeContactPreferred", "informedConsent", "updatedAt"]
+    },
+    "LegalCase": {
+      "title": "LegalCase",
+      "description": "Unified digital legal aid case record under One Citizen, One Case ID.",
+      "type": "object",
+      "properties": {
+        "caseCode": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "applicantUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "applicantName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "filedByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "filedByName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "filedByRole": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["Web", "Helpline-16699", "USSD-*16699#", "UDC-Kiosk", "DLAO-Referral"]
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "transferredFromDistrict": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Family & Maintenance",
+            "Land & Property",
+            "Labor & Wages",
+            "Domestic Violence",
+            "Criminal Defense",
+            "Consumer & Civil"
+          ]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["Normal", "High", "Urgent"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Submitted", "Under Review", "Info Requested", "Assigned", "Mediation", "Hearing", "Resolved", "Referred"]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 160,
+          "minLength": 4
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 2500,
+          "minLength": 10
+        },
+        "eligibilityVerified": {
+          "type": "boolean"
+        },
+        "consentConfirmed": {
+          "type": "boolean"
+        },
+        "safeContactPreferred": {
+          "type": "boolean"
+        },
+        "safeContactWindow": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "assignedLawyerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "assignedLawyerName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "assignedCaseSupportUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "assignedCaseSupportName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "assignedMediatorUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "assignedMediatorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "nextHearingDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "humanDecision": {
+          "type": "string",
+          "enum": ["Pending", "Approved", "Additional Info Requested", "On Hold", "Referred"]
+        },
+        "humanDecisionBy": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "humanDecisionAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "aiDecisionOverride": {
+          "type": "boolean"
+        },
+        "aiOverrideReason": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "additionalInfoRequested": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "citizenFollowUpResponse": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "attachedDocCount": {
+          "type": "integer"
+        },
+        "aiRiskLevel": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "aiConfidence": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "aiSummary": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "aiNextSteps": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "missingDocs": {
+          "type": "array"
+        },
+        "aiAnalysis": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "caseCode",
+        "applicantUid",
+        "applicantName",
+        "channel",
+        "district",
+        "category",
+        "priority",
+        "status",
+        "title",
+        "summary",
+        "eligibilityVerified",
+        "consentConfirmed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CaseDocumentRecord": {
+      "title": "CaseDocumentRecord",
+      "description": "Metadata and Firebase Storage reference for an uploaded legal case document.",
+      "type": "object",
+      "properties": {
+        "caseId": { "type": "string", "maxLength": 128 },
+        "caseOwnerUid": { "type": "string", "maxLength": 128 },
+        "uploadedByUid": { "type": "string", "maxLength": 128 },
+        "uploadedByName": { "type": "string", "maxLength": 120 },
+        "uploadedByRole": { "type": "string", "maxLength": 32 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "documentTitle": { "type": "string", "maxLength": 200 },
+        "mimeType": { "type": "string", "maxLength": 120 },
+        "sizeBytes": { "type": "integer" },
+        "storagePath": { "type": "string", "maxLength": 400 },
+        "downloadUrl": { "type": "string", "maxLength": 2000 },
+        "ocrDocumentType": { "type": "string", "maxLength": 120 },
+        "ocrSummary": { "type": "string", "maxLength": 1200 },
+        "ocrExtractedText": { "type": "string", "maxLength": 4000 },
+        "ocrConfidence": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["caseId", "caseOwnerUid", "uploadedByUid", "uploadedByName", "uploadedByRole", "fileName", "documentTitle", "mimeType", "sizeBytes", "storagePath", "downloadUrl", "createdAt"]
+    },
+    "InternalCaseNote": {
+      "title": "InternalCaseNote",
+      "description": "Confidential officer, panel lawyer, or risk assessment note isolated from citizens.",
+      "type": "object",
+      "properties": {
+        "caseId": { "type": "string", "maxLength": 128 },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "authorRole": { "type": "string", "maxLength": 32 },
+        "noteType": { "type": "string", "enum": ["officer_note", "risk_assessment", "lawyer_note", "ai_override", "support_note"] },
+        "content": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["caseId", "authorUid", "authorName", "authorRole", "noteType", "content", "createdAt"]
+    },
+    "CaseFollowUpTask": {
+      "title": "CaseFollowUpTask",
+      "description": "Case follow-up task and deadline for staff and assigned panel lawyers.",
+      "type": "object",
+      "properties": {
+        "caseId": { "type": "string", "maxLength": 128 },
+        "caseCode": { "type": "string", "maxLength": 32 },
+        "title": { "type": "string", "maxLength": 200 },
+        "assignedToName": { "type": "string", "maxLength": 120 },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Open", "In Progress", "Completed"] },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["caseId", "caseCode", "title", "assignedToName", "dueDate", "status", "createdByUid", "createdByName", "createdAt", "updatedAt"]
+    },
+    "CaseTimelineEvent": {
+      "title": "CaseTimelineEvent",
+      "description": "Activity timeline event, hearing note, document submission, or progress report for a legal aid case.",
+      "type": "object",
+      "properties": {
+        "caseId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "caseOwnerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "actorRole": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["Application", "Verification", "Assignment", "Hearing", "Mediation", "Referral", "Document", "Resolution"]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "documentTitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["caseId", "caseOwnerUid", "actorUid", "actorName", "actorRole", "eventType", "note", "createdAt"]
+    },
+    "MediationSession": {
+      "title": "MediationSession",
+      "description": "Digital mediation scheduling, participation, and settlement outcome record.",
+      "type": "object",
+      "properties": {
+        "caseId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "caseCode": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "applicantUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "mediatorUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "mediatorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "scheduledAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["In-Person DLAO", "Hybrid Video", "UDC Room"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Scheduled", "In Progress", "Settled", "Adjourned", "Failed"]
+        },
+        "citizenConfirmed": {
+          "type": "boolean"
+        },
+        "respondentConfirmed": {
+          "type": "boolean"
+        },
+        "settlementTerms": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "caseId",
+        "caseCode",
+        "applicantUid",
+        "district",
+        "mediatorUid",
+        "mediatorName",
+        "scheduledAt",
+        "mode",
+        "status",
+        "citizenConfirmed",
+        "respondentConfirmed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CaseReferral": {
+      "title": "CaseReferral",
+      "description": "Inter-district case referral and acknowledgement record.",
+      "type": "object",
+      "properties": {
+        "caseId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "caseCode": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "fromDistrict": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "toDistrict": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "requestedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "requestedByName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Accepted", "Completed", "Declined"]
+        },
+        "acknowledgedByName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "caseId",
+        "caseCode",
+        "fromDistrict",
+        "toDistrict",
+        "reason",
+        "requestedByUid",
+        "requestedByName",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommitteeDecision": {
+      "title": "CommitteeDecision",
+      "description": "District Legal Aid Committee decision and complaint/exception tracking.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "meetingDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "resolution": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "exceptionType": {
+          "type": "string",
+          "enum": ["Committee Resolution", "Overdue Escalation", "Citizen Complaint", "Policy Directive"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Open", "Actioned", "Closed"]
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "district", "meetingDate", "resolution", "exceptionType", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable activity and transparency audit log entry.",
+      "type": "object",
+      "properties": {
+        "actorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "actorRole": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "action": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "targetType": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "targetId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["actorUid", "actorName", "actorRole", "action", "targetType", "targetId", "details", "createdAt"]
+    },
+    "CaseCounter": {
+      "title": "CaseCounter",
+      "description": "Transactional sequence counter for Unified Case IDs (JC-2026-XXXXXX).",
+      "type": "object",
+      "properties": {
+        "lastSeq": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["lastSeq", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/counters/{counterId}": {
+      "schema": { "$ref": "#/entities/CaseCounter" },
+      "description": "Atomic sequential case number counter."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Non-PII operational profiles for users and legal aid staff."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "PII-isolated private contact and consent details."
+    },
+    "/cases/{caseId}": {
+      "schema": { "$ref": "#/entities/LegalCase" },
+      "description": "Unified legal aid case documents."
+    },
+    "/cases/{caseId}/timeline/{eventId}": {
+      "schema": { "$ref": "#/entities/CaseTimelineEvent" },
+      "description": "Timeline events, hearing updates, and document submissions for a case."
+    },
+    "/cases/{caseId}/documents/{docId}": {
+      "schema": { "$ref": "#/entities/CaseDocumentRecord" },
+      "description": "Firebase Storage uploaded document references and optional OCR metadata."
+    },
+    "/cases/{caseId}/internalNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/InternalCaseNote" },
+      "description": "Confidential officer, risk, and lawyer notes hidden from citizens."
+    },
+    "/cases/{caseId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/CaseFollowUpTask" },
+      "description": "Operational follow-up tasks and deadlines."
+    },
+    "/mediations/{mediationId}": {
+      "schema": { "$ref": "#/entities/MediationSession" },
+      "description": "Digital mediation sessions and settlement outcomes."
+    },
+    "/referrals/{referralId}": {
+      "schema": { "$ref": "#/entities/CaseReferral" },
+      "description": "Inter-district case referrals and transfer tracking."
+    },
+    "/committeeDecisions/{decisionId}": {
+      "schema": { "$ref": "#/entities/CommitteeDecision" },
+      "description": "District committee resolutions and exception logs."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable activity audit trail."
+    }
+  }
+}

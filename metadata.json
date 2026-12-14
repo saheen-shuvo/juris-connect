@@ -1,0 +1,6 @@
+{
+  "name": "JurisConnect",
+  "description": "Digital Legal Aid System for Bangladesh — Unified citizen portal, DLAO case management, digital mediation, inter-district referral, and AI-assisted legal support.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

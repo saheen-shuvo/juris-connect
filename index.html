@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JurisConnect — Digital Legal Aid System for Bangladesh</title>
+    <meta
+      name="description"
+      content="JurisConnect (জুরিসকানেক্ট) — Unified digital legal aid platform for Bangladesh connecting citizens, DLAO offices, panel lawyers, and mediators under One Citizen, One Case ID."
+    />
+    <meta property="og:title" content="JurisConnect — Digital Legal Aid System for Bangladesh" />
+    <meta
+      property="og:description"
+      content="Multi-channel legal aid application, real-time case tracking, digital mediation, inter-district referral, and AI-assisted legal triage."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var ownDesc = Object.getOwnPropertyDescriptor(window, 'fetch');
+          var protoDesc =
+            typeof Window !== 'undefined' && Window.prototype
+              ? Object.getOwnPropertyDescriptor(Window.prototype, 'fetch')
+              : undefined;
+          var desc = ownDesc || protoDesc;
+          if (desc && desc.get && !desc.set && (!ownDesc || ownDesc.configurable)) {
+            var getter = desc.get;
+            Object.defineProperty(window, 'fetch', {
+              configurable: true,
+              enumerable: desc.enumerable !== false,
+              get: function () {
+                return getter.call(window);
+              },
+              set: function () {}
+            });
+          }
+        } catch (_e) {}
+        window.addEventListener(
+          'error',
+          function (event) {
+            if (
+              event &&
+              typeof event.filename === 'string' &&
+              event.filename.indexOf('chrome-extension://') === 0 &&
+              typeof event.message === 'string' &&
+              event.message.indexOf('Cannot set property fetch') !== -1
+            ) {
+              event.preventDefault();
+            }
+          },
+          true
+        );
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F3FBF7] text-[#0A2E23] antialiased selection:bg-[#10B981]/25 selection:text-[#065F46]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
