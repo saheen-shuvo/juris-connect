@@ -608,14 +608,14 @@ export const EvalAndDemoConsole: React.FC<EvalAndDemoConsoleProps> = ({
             </div>
 
             {evalProgress && (
-              <div className="flex items-center justify-between gap-3 text-xs text-[#426357] dark:text-emerald-100/80 bg-[#F3FBF7] dark:bg-[#103228] border border-[#CBECE0] dark:border-[#1D5242] rounded-xl px-4 py-2.5">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 text-xs text-[#426357] dark:text-emerald-100/80 bg-[#F3FBF7] dark:bg-[#103228] border border-[#CBECE0] dark:border-[#1D5242] rounded-xl px-4 py-2.5">
+                <div className="flex items-center gap-2 min-w-0">
                   {runningEval ? (
-                    <Loader2 className="w-3.5 h-3.5 text-[#059669] animate-spin" />
+                    <Loader2 className="w-3.5 h-3.5 text-[#059669] animate-spin shrink-0" />
                   ) : (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#059669]" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] shrink-0" />
                   )}
-                  <span className="font-mono tabular-nums">
+                  <span className="font-mono tabular-nums break-words">
                     {runningEval
                       ? `Executing live Gemini evaluation batch: ${evalProgress.done} / ${evalProgress.total} processed...`
                       : `Completed batch execution (${evalProgress.done} / ${evalProgress.total})${lastExecutedAt ? ` · ${new Date(lastExecutedAt).toLocaleTimeString()}` : ''}`}
@@ -645,7 +645,7 @@ export const EvalAndDemoConsole: React.FC<EvalAndDemoConsoleProps> = ({
           </div>
 
           {/* 7 Real Evaluation Metric Counters */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
             <div className="bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-xl p-3.5">
               <p className="text-[11px] text-[#547A6C] dark:text-emerald-200/70">Total Test Cases</p>
               <p className="text-xl font-bold font-mono tabular-nums text-[#0A2E23] dark:text-white mt-1">
@@ -1222,7 +1222,7 @@ export const EvalAndDemoConsole: React.FC<EvalAndDemoConsoleProps> = ({
                             <select
                               value={targetCaseId}
                               onChange={(e) => setTargetCaseId(e.target.value)}
-                              className="px-2.5 py-1.5 text-xs bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#1D5242] rounded-lg dark:text-white"
+                              className="w-full sm:w-auto max-w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#1D5242] rounded-lg dark:text-white"
                             >
                               {cases.map((c) => (
                                 <option key={c.id} value={c.id}>

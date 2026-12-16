@@ -3,8 +3,11 @@ import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import fs from 'fs';
 import path from 'path';
+import { createRequire } from 'node:module';
 
 export { FieldValue };
+
+const require = createRequire(import.meta.url);
 
 let adminApp: ReturnType<typeof initializeApp> | null = null;
 let adminDbInstance: ReturnType<typeof getFirestore> | null = null;
@@ -19,6 +22,15 @@ function resolveAdminConfig() {
       projectId?: string;
       firestoreDatabaseId?: string;
     };
+  } else {
+    try {
+      fileConfig = require('../firebase-applet-config.json') as {
+        projectId?: string;
+        firestoreDatabaseId?: string;
+      };
+    } catch {
+      // Fallback to env vars
+    }
   }
 
   const projectId = (process.env.VITE_FIREBASE_PROJECT_ID || fileConfig.projectId || '').trim();

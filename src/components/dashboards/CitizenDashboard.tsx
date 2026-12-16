@@ -25,6 +25,7 @@ interface CitizenDashboardProps {
   onToggleDarkMode: () => void;
   onOpenProfile: () => void;
   onSignOut: () => void;
+  onNavigateOverview?: () => void;
   brandTitle: string;
 }
 
@@ -41,6 +42,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
   onToggleDarkMode,
   onOpenProfile,
   onSignOut,
+  onNavigateOverview,
   brandTitle,
 }) => {
   const [activeTab, setActiveTab] = useState<string>('citizen');
@@ -62,6 +64,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
       onToggleDarkMode={onToggleDarkMode}
       onOpenProfile={onOpenProfile}
       onSignOut={onSignOut}
+      onNavigateOverview={onNavigateOverview}
       brandTitle={brandTitle}
       activeTab={activeTab}
       onSelectTab={setActiveTab}

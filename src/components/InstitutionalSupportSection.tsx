@@ -93,7 +93,7 @@ export const InstitutionalSupportSection: React.FC<InstitutionalSupportSectionPr
   return (
     <section
       aria-labelledby="institutional-support-heading"
-      className="w-full bg-[#EAF7F1] dark:bg-[#081F18] border-t border-[#CBECE0] dark:border-[#164638] py-14 sm:py-16 overflow-hidden"
+      className="w-full bg-[#F2EFE2] dark:bg-[#0B1E15] border-t border-[#DFD8BA] dark:border-[#224A38] py-14 sm:py-16 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
@@ -106,11 +106,11 @@ export const InstitutionalSupportSection: React.FC<InstitutionalSupportSectionPr
           <div className="max-w-3xl space-y-2.5">
             <h2
               id="institutional-support-heading"
-              className="text-2xl sm:text-3xl font-bold text-[#0A2E23] dark:text-white tracking-tight font-sans text-balance"
+              className="text-2xl sm:text-3xl font-bold text-[#11291D] dark:text-[#F7F4E8] tracking-tight font-sans text-balance"
             >
               Our Institutional Support Network
             </h2>
-            <p className="text-sm sm:text-base text-[#426357] dark:text-emerald-100/80 leading-relaxed">
+            <p className="text-sm sm:text-base text-[#3C5242] dark:text-[#D5E2D4]/85 leading-relaxed">
               Connecting citizens with Bangladesh&apos;s legal institutions, public authorities, and organizations working to protect justice, rights, and equal access to legal assistance.
             </p>
           </div>
@@ -122,7 +122,7 @@ export const InstitutionalSupportSection: React.FC<InstitutionalSupportSectionPr
               onClick={() => handleManualScroll('left')}
               aria-label="Scroll institutions left"
               title="Scroll left"
-              className="w-11 h-11 rounded-xl bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#1D5242] hover:border-[#10B981] hover:bg-[#ECFDF5] dark:hover:bg-[#103228] text-[#0A2E23] dark:text-emerald-200 flex items-center justify-center transition-colors shadow-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#059669]"
+              className="w-11 h-11 rounded-xl bg-white dark:bg-[#0E241A] border border-[#DFD8BA] dark:border-[#2D5D46] hover:border-[#C58B12] hover:bg-[#FEF7DE] dark:hover:bg-[#153326] text-[#11291D] dark:text-[#F4C44E] flex items-center justify-center transition-colors shadow-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#146B47]"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -131,7 +131,7 @@ export const InstitutionalSupportSection: React.FC<InstitutionalSupportSectionPr
               onClick={() => handleManualScroll('right')}
               aria-label="Scroll institutions right"
               title="Scroll right"
-              className="w-11 h-11 rounded-xl bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#1D5242] hover:border-[#10B981] hover:bg-[#ECFDF5] dark:hover:bg-[#103228] text-[#0A2E23] dark:text-emerald-200 flex items-center justify-center transition-colors shadow-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#059669]"
+              className="w-11 h-11 rounded-xl bg-white dark:bg-[#0E241A] border border-[#DFD8BA] dark:border-[#2D5D46] hover:border-[#C58B12] hover:bg-[#FEF7DE] dark:hover:bg-[#153326] text-[#11291D] dark:text-[#F4C44E] flex items-center justify-center transition-colors shadow-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#146B47]"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -165,11 +165,11 @@ export const InstitutionalSupportSection: React.FC<InstitutionalSupportSectionPr
           {/* Subtle Edge Gradients */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-16 bg-gradient-to-r from-[#EAF7F1] dark:from-[#081F18] to-transparent z-10"
+            className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-16 bg-gradient-to-r from-[#F2EFE2] dark:from-[#0B1E15] to-transparent z-10"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-16 bg-gradient-to-l from-[#EAF7F1] dark:from-[#081F18] to-transparent z-10"
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-16 bg-gradient-to-l from-[#F2EFE2] dark:from-[#0B1E15] to-transparent z-10"
           />
 
           <div
@@ -185,11 +185,11 @@ export const InstitutionalSupportSection: React.FC<InstitutionalSupportSectionPr
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Visit ${inst.name} official website (${inst.domain})`}
-                  className="group w-[260px] sm:w-[290px] shrink-0 bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] hover:border-[#10B981] dark:hover:border-[#34D399] rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#059669]"
+                  className="group w-[240px] sm:w-[290px] shrink-0 bg-white dark:bg-[#0E241A] border border-[#DFD8BA] dark:border-[#224A38] hover:border-[#C58B12] dark:hover:border-[#F4C44E] rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#146B47]"
                 >
                   <div className="flex items-start justify-between gap-3">
                     {/* Crisp White Emblem Container Preserving Original Logo Proportions & Colors */}
-                    <div className="w-16 h-16 rounded-xl bg-white border border-[#E2F3EC] p-2 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+                    <div className="w-16 h-16 rounded-xl bg-white border border-[#E5DEC3] p-2 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
                       {!hasFailed ? (
                         <img
                           src={inst.logoPath}
@@ -202,7 +202,7 @@ export const InstitutionalSupportSection: React.FC<InstitutionalSupportSectionPr
                           className="w-full h-full object-contain"
                         />
                       ) : (
-                        <span className="text-[11px] font-bold tracking-tight text-[#065F46] text-center leading-tight">
+                        <span className="text-[11px] font-bold tracking-tight text-[#146B47] text-center leading-tight">
                           {inst.shortCode}
                         </span>
                       )}
@@ -210,20 +210,20 @@ export const InstitutionalSupportSection: React.FC<InstitutionalSupportSectionPr
 
                     <ArrowUpRight
                       aria-hidden="true"
-                      className="w-4 h-4 text-[#6B8E80] dark:text-emerald-400/70 group-hover:text-[#059669] dark:group-hover:text-emerald-300 transition-colors shrink-0 mt-1"
+                      className="w-4 h-4 text-[#9A6704]/70 dark:text-[#F4C44E]/75 group-hover:text-[#146B47] dark:group-hover:text-[#F4C44E] transition-colors shrink-0 mt-1"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <h3 className="text-sm font-semibold text-[#0A2E23] dark:text-white leading-snug font-sans">
+                    <h3 className="text-sm font-semibold text-[#11291D] dark:text-[#F7F4E8] leading-snug font-sans">
                       {lang === 'bn' ? inst.nameBn : inst.name}
                     </h3>
                     {lang === 'bn' && (
-                      <p className="text-[11px] text-[#426357] dark:text-emerald-200/70 leading-snug">
+                      <p className="text-[11px] text-[#3C5242] dark:text-[#D5E2D4]/75 leading-snug">
                         {inst.name}
                       </p>
                     )}
-                    <p className="text-xs font-mono text-[#059669] dark:text-emerald-400 group-hover:underline">
+                    <p className="text-xs font-mono text-[#146B47] dark:text-[#F4C44E] group-hover:underline">
                       {inst.domain}
                     </p>
                   </div>
@@ -234,7 +234,7 @@ export const InstitutionalSupportSection: React.FC<InstitutionalSupportSectionPr
         </div>
 
         {/* Public Awareness Transparency Disclaimer */}
-        <p className="mt-6 text-xs text-[#426357] dark:text-emerald-200/70 leading-relaxed max-w-4xl">
+        <p className="mt-6 text-xs text-[#3C5242] dark:text-[#D5E2D4]/75 leading-relaxed max-w-4xl">
           These institutions are listed for public information and legal assistance awareness. Their appearance on JurisConnect does not imply an official partnership or endorsement.
         </p>
       </div>

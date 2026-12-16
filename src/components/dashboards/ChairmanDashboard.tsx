@@ -37,6 +37,7 @@ interface ChairmanDashboardProps {
   onToggleDarkMode: () => void;
   onOpenProfile: () => void;
   onSignOut: () => void;
+  onNavigateOverview?: () => void;
   brandTitle: string;
 }
 
@@ -61,6 +62,7 @@ export const ChairmanDashboard: React.FC<ChairmanDashboardProps> = ({
   onToggleDarkMode,
   onOpenProfile,
   onSignOut,
+  onNavigateOverview,
   brandTitle,
 }) => {
   const [activeTab, setActiveTab] = useState<string>('supervisory');
@@ -80,6 +82,7 @@ export const ChairmanDashboard: React.FC<ChairmanDashboardProps> = ({
       onToggleDarkMode={onToggleDarkMode}
       onOpenProfile={onOpenProfile}
       onSignOut={onSignOut}
+      onNavigateOverview={onNavigateOverview}
       brandTitle={brandTitle}
       activeTab={activeTab}
       onSelectTab={setActiveTab}

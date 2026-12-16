@@ -456,7 +456,7 @@ Answer in ${targetLang}.`,
     { endpointName: 'rag' }
   );
 
-  let answer = validateTextAiAnswer(response.text);
+  let answer = validateTextAiAnswer(response.text, 16_000);
   if (
     !/(dlao|district legal aid|panel lawyer|16699|জেলা লিগাল এইড|প্যানেল আইনজীবী)/i.test(answer)
   ) {

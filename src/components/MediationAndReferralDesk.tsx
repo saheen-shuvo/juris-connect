@@ -223,7 +223,7 @@ export const MediationAndReferralDesk: React.FC<MediationAndReferralDeskProps> =
         {canManage && (
           <form
             onSubmit={handleSchedule}
-            className="lg:col-span-4 bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-2xl p-6 space-y-4"
+            className="lg:col-span-4 bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-2xl p-4 sm:p-6 space-y-4"
           >
           <h3 className="text-base font-bold text-[#0A2E23] dark:text-white flex items-center gap-2">
             <Calendar className="w-4 h-4 text-[#059669]" />
@@ -313,7 +313,7 @@ export const MediationAndReferralDesk: React.FC<MediationAndReferralDeskProps> =
               {mediations.map((m) => (
                 <div
                   key={m.id}
-                  className="bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-2xl p-5 space-y-4"
+                  className="bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-2xl p-4 sm:p-5 space-y-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -324,7 +324,7 @@ export const MediationAndReferralDesk: React.FC<MediationAndReferralDeskProps> =
                         Mediator: {m.mediatorName}
                       </h4>
                     </div>
-                    <div className="text-right">
+                    <div className="sm:text-right">
                       <span className="text-xs font-semibold text-[#0A2E23] dark:text-slate-200">
                         {m.status} · {m.mode}
                       </span>

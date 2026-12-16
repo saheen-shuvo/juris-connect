@@ -28,6 +28,7 @@ interface DlaoDashboardProps {
   onToggleDarkMode: () => void;
   onOpenProfile: () => void;
   onSignOut: () => void;
+  onNavigateOverview?: () => void;
   brandTitle: string;
 }
 
@@ -45,6 +46,7 @@ export const DlaoDashboard: React.FC<DlaoDashboardProps> = ({
   onToggleDarkMode,
   onOpenProfile,
   onSignOut,
+  onNavigateOverview,
   brandTitle,
 }) => {
   const [activeTab, setActiveTab] = useState<string>('dlao');
@@ -66,6 +68,7 @@ export const DlaoDashboard: React.FC<DlaoDashboardProps> = ({
       onToggleDarkMode={onToggleDarkMode}
       onOpenProfile={onOpenProfile}
       onSignOut={onSignOut}
+      onNavigateOverview={onNavigateOverview}
       brandTitle={brandTitle}
       activeTab={activeTab}
       onSelectTab={setActiveTab}

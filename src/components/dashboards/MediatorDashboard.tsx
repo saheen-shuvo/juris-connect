@@ -26,6 +26,7 @@ interface MediatorDashboardProps {
   onToggleDarkMode: () => void;
   onOpenProfile: () => void;
   onSignOut: () => void;
+  onNavigateOverview?: () => void;
   brandTitle: string;
 }
 
@@ -43,6 +44,7 @@ export const MediatorDashboard: React.FC<MediatorDashboardProps> = ({
   onToggleDarkMode,
   onOpenProfile,
   onSignOut,
+  onNavigateOverview,
   brandTitle,
 }) => {
   const [activeTab, setActiveTab] = useState<string>('mediation');
@@ -66,6 +68,7 @@ export const MediatorDashboard: React.FC<MediatorDashboardProps> = ({
       onToggleDarkMode={onToggleDarkMode}
       onOpenProfile={onOpenProfile}
       onSignOut={onSignOut}
+      onNavigateOverview={onNavigateOverview}
       brandTitle={brandTitle}
       activeTab={activeTab}
       onSelectTab={setActiveTab}

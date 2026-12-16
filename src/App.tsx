@@ -8,6 +8,7 @@ import { doc, onSnapshot } from 'firebase/firestore';
 import {
   AlertTriangle,
   Languages,
+  LayoutDashboard,
   LogOut,
   Menu,
   Moon,
@@ -185,7 +186,8 @@ function JurisConnectApp() {
           );
           const resolvedRole = verifiedBootstrap ? 'admin' : prof.role;
           setActiveTab((prev) => {
-            if (prev !== 'overview') return prev;
+            if (prev === 'overview') return prev;
+            if (prev) return prev;
             if (canSubmitCitizenDraft(resolvedRole)) {
               return (
                 pendingTabRef.current ||
@@ -278,7 +280,8 @@ function JurisConnectApp() {
             );
             const resolvedRole = verifiedBootstrap ? 'admin' : nextProfile.role;
             setActiveTab((prev) => {
-              if (prev !== 'overview') return prev;
+              if (prev === 'overview') return prev;
+              if (prev) return prev;
               if (canSubmitCitizenDraft(resolvedRole)) {
                 return (
                   pendingTabRef.current ||
@@ -444,7 +447,11 @@ function JurisConnectApp() {
 
   const handleProtectedTab = (tab: ActiveTab) => {
     setMobileMenuOpen(false);
-    if (tab !== 'overview' && tab !== 'ai' && !user) {
+    if (tab === 'overview') {
+      setActiveTab('overview');
+      return;
+    }
+    if (tab !== 'ai' && !user) {
       updatePendingTab(tab);
       setAuthModalOpen(true);
       return;
@@ -456,7 +463,27 @@ function JurisConnectApp() {
     setActiveTab(tab);
   };
 
+  const handleOpenDashboard = () => {
+    setMobileMenuOpen(false);
+    setProfileDrawerOpen(false);
+    const resolvedRole = isBootstrappedAdmin ? 'admin' : profile?.role || 'citizen';
+    setActiveTab(getDefaultTabForRole(resolvedRole));
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleNavigateOverview = () => {
+    setMobileMenuOpen(false);
+    setProfileDrawerOpen(false);
+    setActiveTab('overview');
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const navItems: Array<{ key: ActiveTab; label: string }> = [
+    { key: 'overview', label: t.navOverview },
     { key: 'citizen', label: t.navCitizen },
     { key: 'dlao', label: t.navDlao },
     { key: 'mediation', label: t.navMediation },
@@ -494,6 +521,7 @@ function JurisConnectApp() {
       onToggleDarkMode: () => setDarkMode((prev) => !prev),
       onOpenProfile: () => setProfileDrawerOpen(true),
       onSignOut: handleSignOut,
+      onNavigateOverview: handleNavigateOverview,
       brandTitle: t.brand,
     };
 
@@ -533,7 +561,7 @@ function JurisConnectApp() {
               <button
                 type="button"
                 onClick={handleSwitchAccountForDraft}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-lg transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#146B47] hover:bg-[#0F5338] rounded-lg transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>
@@ -545,7 +573,7 @@ function JurisConnectApp() {
               <button
                 type="button"
                 onClick={handleDiscardDraft}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-950 dark:text-amber-200 bg-white dark:bg-[#0B261E] border border-amber-300 dark:border-amber-700 hover:bg-amber-100/70 dark:hover:bg-amber-900/40 rounded-lg transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-950 dark:text-amber-200 bg-white dark:bg-[#0E241A] border border-amber-300 dark:border-amber-700 hover:bg-amber-100/70 dark:hover:bg-amber-900/40 rounded-lg transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>{lang === 'bn' ? 'খসড়া বাতিল করুন' : 'Discard Draft'}</span>
@@ -556,7 +584,7 @@ function JurisConnectApp() {
       ) : null;
 
     return (
-      <div className="min-h-screen flex flex-col overflow-x-clip bg-[#F3FBF7] dark:bg-[#061913] text-[#0A2E23] dark:text-emerald-50 transition-colors font-sans">
+      <div className="min-h-screen flex flex-col overflow-x-clip bg-[#FAF8F0] dark:bg-[#081811] text-[#11291D] dark:text-[#F7F4E8] transition-colors font-sans">
         {authError && (
           <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-4">
             <div className="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-[#B91C1C] dark:text-rose-300 text-xs rounded-xl p-3">
@@ -574,14 +602,14 @@ function JurisConnectApp() {
             aria-label="Account profile and safe contact drawer"
             className="fixed inset-0 z-50 bg-black/50 flex justify-end"
           >
-            <div className="w-full max-w-md bg-white dark:bg-[#0B261E] h-full p-6 overflow-y-auto flex flex-col justify-between border-l border-[#CBECE0] dark:border-[#164638]">
+            <div className="w-full max-w-md bg-white dark:bg-[#0E241A] h-full p-6 overflow-y-auto flex flex-col justify-between border-l border-[#DFD8BA] dark:border-[#224A38]">
               <div className="space-y-6">
-                <div className="flex items-center justify-between border-b border-[#CBECE0] dark:border-[#164638] pb-4">
+                <div className="flex items-center justify-between border-b border-[#DFD8BA] dark:border-[#224A38] pb-4">
                   <div>
-                    <h3 className="text-lg font-bold text-[#0A2E23] dark:text-white font-sans">
+                    <h3 className="text-lg font-bold text-[#11291D] dark:text-[#F7F4E8] font-sans">
                       {profile.displayName}
                     </h3>
-                    <p className="text-xs text-[#426357] dark:text-emerald-200/70">
+                    <p className="text-xs text-[#3C5242] dark:text-[#D5E2D4]/75">
                       Role: {profile.role} · {profile.district}
                     </p>
                   </div>
@@ -589,19 +617,19 @@ function JurisConnectApp() {
                     type="button"
                     onClick={() => setProfileDrawerOpen(false)}
                     aria-label="Close account drawer"
-                    className="p-1.5 text-[#426357] hover:text-[#0A2E23] dark:text-emerald-200 dark:hover:text-white cursor-pointer"
+                    className="p-1.5 text-[#3C5242] hover:text-[#11291D] dark:text-[#D5E2D4] dark:hover:text-white cursor-pointer"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
                 <form onSubmit={handleSavePrivateProfile} className="space-y-4">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#059669] dark:text-[#6EE7B7]">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#9A6704] dark:text-[#F4C44E]">
                     <ShieldCheck className="w-4 h-4" />
                     <span>PII-Isolated Safe Contact &amp; Consent Settings</span>
                   </div>
                   <div>
-                    <label className="block text-xs text-[#426357] dark:text-emerald-100/80 mb-1">
+                    <label className="block text-xs text-[#3C5242] dark:text-[#D5E2D4]/85 mb-1">
                       Phone Number
                     </label>
                     <input
@@ -609,11 +637,11 @@ function JurisConnectApp() {
                       value={phoneInput}
                       onChange={(e) => setPhoneInput(e.target.value)}
                       placeholder="+880 1XXX-XXXXXX"
-                      className="w-full px-3 py-2 text-xs bg-[#F3FBF7] dark:bg-[#103228] border border-[#CBECE0] dark:border-[#1D5242] rounded-lg font-mono dark:text-white"
+                      className="w-full px-3 py-2 text-xs bg-[#FAF8F0] dark:bg-[#153326] border border-[#DFD8BA] dark:border-[#2D5D46] rounded-lg font-mono dark:text-white"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-[#426357] dark:text-emerald-100/80 mb-1">
+                    <label className="block text-xs text-[#3C5242] dark:text-[#D5E2D4]/85 mb-1">
                       NID Last 4 Digits
                     </label>
                     <input
@@ -622,11 +650,11 @@ function JurisConnectApp() {
                       value={nidInput}
                       onChange={(e) => setNidInput(e.target.value)}
                       placeholder="e.g. 4821"
-                      className="w-full px-3 py-2 text-xs bg-[#F3FBF7] dark:bg-[#103228] border border-[#CBECE0] dark:border-[#1D5242] rounded-lg font-mono dark:text-white"
+                      className="w-full px-3 py-2 text-xs bg-[#FAF8F0] dark:bg-[#153326] border border-[#DFD8BA] dark:border-[#2D5D46] rounded-lg font-mono dark:text-white"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-[#426357] dark:text-emerald-100/80 mb-1">
+                    <label className="block text-xs text-[#3C5242] dark:text-[#D5E2D4]/85 mb-1">
                       District / Union Address
                     </label>
                     <input
@@ -634,29 +662,29 @@ function JurisConnectApp() {
                       value={addressInput}
                       onChange={(e) => setAddressInput(e.target.value)}
                       placeholder="Upazila, Union, or Ward"
-                      className="w-full px-3 py-2 text-xs bg-[#F3FBF7] dark:bg-[#103228] border border-[#CBECE0] dark:border-[#1D5242] rounded-lg dark:text-white"
+                      className="w-full px-3 py-2 text-xs bg-[#FAF8F0] dark:bg-[#153326] border border-[#DFD8BA] dark:border-[#2D5D46] rounded-lg dark:text-white"
                     />
                   </div>
-                  <label className="flex items-start gap-2 text-xs text-[#426357] dark:text-emerald-100/80 cursor-pointer">
+                  <label className="flex items-start gap-2 text-xs text-[#3C5242] dark:text-[#D5E2D4]/85 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={safeContactPref}
                       onChange={(e) => setSafeContactPref(e.target.checked)}
-                      className="mt-0.5 accent-[#059669]"
+                      className="mt-0.5 accent-[#146B47]"
                     />
                     <span>{t.safeContactText}</span>
                   </label>
                   <button
                     type="submit"
                     disabled={savingPrivate}
-                    className="w-full py-2.5 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-lg cursor-pointer disabled:opacity-50"
+                    className="w-full py-2.5 text-xs font-semibold text-white bg-[#146B47] hover:bg-[#0F5338] rounded-lg cursor-pointer disabled:opacity-50"
                   >
                     {savingPrivate ? 'Saving...' : 'Save Private Contact Details'}
                   </button>
                 </form>
               </div>
 
-              <div className="pt-6 border-t border-[#CBECE0] dark:border-[#164638]">
+              <div className="pt-6 border-t border-[#DFD8BA] dark:border-[#224A38]">
                 <button
                   type="button"
                   onClick={handleSignOut}
@@ -684,10 +712,10 @@ function JurisConnectApp() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col overflow-x-clip bg-[#F3FBF7] dark:bg-[#061913] text-[#0A2E23] dark:text-emerald-50 transition-colors font-sans">
-      {/* Top Navbar with Mint Green Theme, Simple Font Sans Brand Wordmark, 5 Links & Icon-Only Language/Theme Controls */}
-      <header className="sticky top-0 z-40 bg-[#F3FBF7]/95 dark:bg-[#061913]/95 backdrop-blur border-b border-[#CBECE0] dark:border-[#164638]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 sm:gap-8">
+    <div className="min-h-screen flex flex-col overflow-x-clip bg-[#FAF8F0] dark:bg-[#081811] text-[#11291D] dark:text-[#F7F4E8] transition-colors font-sans">
+      {/* Top Navbar with Botanical Forest & Warm Gold Theme */}
+      <header className="sticky top-0 z-40 bg-[#FAF8F0]/95 dark:bg-[#081811]/95 backdrop-blur border-b border-[#DFD8BA] dark:border-[#224A38]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-6 lg:gap-8">
           {/* Zone 1: Brand Logo + Simple Sans Single-Line Wordmark */}
           <button
             type="button"
@@ -695,14 +723,21 @@ function JurisConnectApp() {
               setMobileMenuOpen(false);
               setActiveTab('overview');
             }}
-            className="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight text-[#0A2E23] dark:text-white whitespace-nowrap shrink-0 cursor-pointer font-sans"
+            className="inline-flex items-center gap-2 sm:gap-2.5 text-lg sm:text-xl font-bold tracking-tight text-[#11291D] dark:text-[#F7F4E8] whitespace-nowrap shrink-0 cursor-pointer font-sans min-w-0"
           >
-            <JurisConnectLogo className="w-8 h-8 shrink-0" />
-            <span>{t.brand}</span>
+            <JurisConnectLogo className="w-7 h-7 sm:w-9 sm:h-9 shrink-0 shadow-sm" />
+            <div className="flex flex-col text-left">
+              <span className="text-[15px] sm:text-lg font-bold tracking-tight text-[#11291D] dark:text-[#F7F4E8] leading-none">
+                {t.brand}
+              </span>
+              <span className="hidden sm:block text-[10px] font-semibold text-[#9A6704] dark:text-[#F4C44E] tracking-wide mt-0.5">
+                {lang === 'bn' ? 'জাতীয় আইনগত সহায়তা' : 'National Legal Aid Services'}
+              </span>
+            </div>
           </button>
 
           {/* Zone 2: 5 Concise Single-Line Navigation Links */}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#426357] dark:text-emerald-100/80">
+          <nav className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium text-[#3C5242] dark:text-[#D5E2D4]/85">
             {navItems.map((item) => (
               <button
                 key={item.key}
@@ -710,8 +745,8 @@ function JurisConnectApp() {
                 onClick={() => handleProtectedTab(item.key)}
                 className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer pb-0.5 border-b-2 ${
                   activeTab === item.key
-                    ? 'text-[#0A2E23] dark:text-white border-[#10B981]'
-                    : 'border-transparent hover:text-[#059669] dark:hover:text-[#6EE7B7]'
+                    ? 'text-[#11291D] dark:text-[#F7F4E8] border-[#C58B12] dark:border-[#F4C44E]'
+                    : 'border-transparent hover:text-[#146B47] dark:hover:text-[#F4C44E]'
                 }`}
               >
                 {item.label}
@@ -719,14 +754,14 @@ function JurisConnectApp() {
             ))}
           </nav>
 
-          {/* Zone 3: Icon-only Language & Theme Toggles + Primary Action + Mobile Menu Trigger */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Zone 3: Language & Theme Toggles + User Profile / Dashboard + Mobile Menu Trigger */}
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setLang((prev) => (prev === 'en' ? 'bn' : 'en'))}
               aria-label={lang === 'en' ? 'Switch to Bangla' : 'Switch to English'}
               title={lang === 'en' ? 'বাংলা' : 'English'}
-              className="p-2 rounded-lg text-[#426357] dark:text-emerald-200 hover:bg-[#D1FAE5]/70 dark:hover:bg-[#103228] transition-colors cursor-pointer"
+              className="hidden sm:inline-flex p-2 rounded-lg text-[#3C5242] dark:text-[#D5E2D4] hover:bg-[#EFE9CC]/80 dark:hover:bg-[#153326] transition-colors cursor-pointer"
             >
               <Languages className="w-4 h-4" />
             </button>
@@ -736,37 +771,59 @@ function JurisConnectApp() {
               onClick={() => setDarkMode((prev) => !prev)}
               aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               title={darkMode ? 'Light Mode' : 'Dark Mode'}
-              className="p-2 rounded-lg text-[#426357] dark:text-emerald-200 hover:bg-[#D1FAE5]/70 dark:hover:bg-[#103228] transition-colors cursor-pointer"
+              className="hidden sm:inline-flex p-2 rounded-lg text-[#3C5242] dark:text-[#D5E2D4] hover:bg-[#EFE9CC]/80 dark:hover:bg-[#153326] transition-colors cursor-pointer"
             >
-              {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {darkMode ? <Sun className="w-4 h-4 text-[#F4C44E]" /> : <Moon className="w-4 h-4" />}
             </button>
 
             {user ? (
-              <button
-                type="button"
-                onClick={() => setProfileDrawerOpen(true)}
-                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <UserIcon className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline max-w-[120px] truncate">
-                  {profile?.displayName || user.displayName || 'Account'}
-                </span>
-              </button>
+              <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setProfileDrawerOpen(true)}
+                  aria-label={profile?.displayName || user.displayName || 'User Profile'}
+                  title={profile?.role ? `${profile.displayName} (${ROLE_LABELS[profile.role].en})` : 'User Profile'}
+                  className="inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold text-[#11291D] dark:text-[#F7F4E8] bg-white dark:bg-[#0E241A] hover:bg-[#FEF7DE] dark:hover:bg-[#153326] border border-[#DFD8BA] dark:border-[#2D5D46] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <UserIcon className="w-3.5 h-3.5 text-[#9A6704] dark:text-[#F4C44E] shrink-0" />
+                  <span className="hidden min-[420px]:inline max-w-[80px] sm:max-w-[140px] truncate">
+                    {profile?.displayName || user.displayName || 'Profile'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleOpenDashboard}
+                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-white bg-[#146B47] hover:bg-[#0F5338] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+                >
+                  <LayoutDashboard className="w-3.5 h-3.5 shrink-0 text-[#F4C44E]" />
+                  <span>{lang === 'bn' ? 'ড্যাশবোর্ড' : 'Dashboard'}</span>
+                </button>
+              </div>
             ) : (
-              <button
-                type="button"
-                onClick={handleSignIn}
-                className="px-3.5 py-2 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                {t.signIn}
-              </button>
+              <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setLang((prev) => (prev === 'en' ? 'bn' : 'en'))}
+                  aria-label={lang === 'en' ? 'Switch to Bangla' : 'Switch to English'}
+                  className="sm:hidden p-1.5 rounded-lg text-[#3C5242] dark:text-[#D5E2D4] hover:bg-[#EFE9CC]/80 dark:hover:bg-[#153326] cursor-pointer"
+                >
+                  <Languages className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSignIn}
+                  className="px-3 sm:px-3.5 py-1.5 sm:py-2 text-xs font-semibold text-white bg-[#146B47] hover:bg-[#0F5338] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {t.signIn}
+                </button>
+              </div>
             )}
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen((p) => !p)}
               aria-label="Toggle navigation menu"
-              className="md:hidden p-2 rounded-lg text-[#0A2E23] dark:text-emerald-100 hover:bg-[#D1FAE5]/70 dark:hover:bg-[#103228] cursor-pointer"
+              className="md:hidden p-1.5 sm:p-2 rounded-lg text-[#11291D] dark:text-[#F7F4E8] hover:bg-[#EFE9CC]/80 dark:hover:bg-[#153326] cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -775,35 +832,62 @@ function JurisConnectApp() {
 
         {/* Mobile Compact Menu Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-[#CBECE0] dark:border-[#164638] bg-white dark:bg-[#0B261E] px-4 py-3 space-y-1">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                setActiveTab('overview');
-              }}
-              className={`block w-full text-left px-3 py-2 rounded-lg text-sm font-medium ${
-                activeTab === 'overview'
-                  ? 'bg-[#10B981]/15 text-[#059669] dark:text-[#6EE7B7]'
-                  : 'text-[#0A2E23] dark:text-emerald-100'
-              }`}
-            >
-              {t.navOverview}
-            </button>
+          <div className="md:hidden border-t border-[#DFD8BA] dark:border-[#224A38] bg-white dark:bg-[#0E241A] px-4 py-3 space-y-1.5 shadow-lg">
+            {user && (
+              <div className="grid grid-cols-2 gap-2 pb-2 mb-1 border-b border-[#DFD8BA]/80 dark:border-[#224A38]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setProfileDrawerOpen(true);
+                  }}
+                  className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-xs font-semibold bg-[#FAF8F0] dark:bg-[#153326] border border-[#DFD8BA] dark:border-[#2D5D46] text-[#11291D] dark:text-[#F7F4E8]"
+                >
+                  <UserIcon className="w-3.5 h-3.5 text-[#9A6704] dark:text-[#F4C44E] shrink-0" />
+                  <span className="truncate">{profile?.displayName || user.displayName || 'Profile'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleOpenDashboard}
+                  className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-xs font-semibold bg-[#146B47] text-white"
+                >
+                  <LayoutDashboard className="w-3.5 h-3.5 shrink-0 text-[#F4C44E]" />
+                  <span>{lang === 'bn' ? 'ড্যাশবোর্ড' : 'Dashboard'}</span>
+                </button>
+              </div>
+            )}
             {navItems.map((item) => (
               <button
                 key={item.key}
                 type="button"
                 onClick={() => handleProtectedTab(item.key)}
-                className={`block w-full text-left px-3 py-2 rounded-lg text-sm font-medium ${
+                className={`block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium ${
                   activeTab === item.key
-                    ? 'bg-[#10B981]/15 text-[#059669] dark:text-[#6EE7B7]'
-                    : 'text-[#0A2E23] dark:text-emerald-100'
+                    ? 'bg-[#FEF7DE] dark:bg-[#153326] text-[#9A6704] dark:text-[#F4C44E]'
+                    : 'text-[#11291D] dark:text-[#F7F4E8]'
                 }`}
               >
                 {item.label}
               </button>
             ))}
+            <div className="sm:hidden grid grid-cols-2 gap-2 pt-2 mt-1 border-t border-[#DFD8BA]/80 dark:border-[#224A38]">
+              <button
+                type="button"
+                onClick={() => setLang((prev) => (prev === 'en' ? 'bn' : 'en'))}
+                className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-[#FAF8F0] dark:bg-[#153326] text-[#11291D] dark:text-[#F7F4E8]"
+              >
+                <Languages className="w-3.5 h-3.5 text-[#146B47] dark:text-[#F4C44E]" />
+                <span>{lang === 'en' ? 'বাংলা (BN)' : 'English (EN)'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setDarkMode((prev) => !prev)}
+                className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-[#FAF8F0] dark:bg-[#153326] text-[#11291D] dark:text-[#F7F4E8]"
+              >
+                {darkMode ? <Sun className="w-3.5 h-3.5 text-[#F4C44E]" /> : <Moon className="w-3.5 h-3.5 text-[#146B47]" />}
+                <span>{darkMode ? 'Light Mode' : 'Dark Mode'}</span>
+              </button>
+            </div>
           </div>
         )}
       </header>
@@ -849,13 +933,13 @@ function JurisConnectApp() {
               onApplicationSubmitted={() => updateApplicationDraft(null)}
             />
           ) : (
-            <div className="bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-2xl p-8 text-center space-y-3 my-8">
-              <h2 className="text-lg font-bold text-[#0A2E23] dark:text-white">
+            <div className="bg-white dark:bg-[#0E241A] border border-[#DFD8BA] dark:border-[#224A38] rounded-2xl p-8 text-center space-y-3 my-8">
+              <h2 className="text-lg font-bold text-[#11291D] dark:text-[#F7F4E8]">
                 {lang === 'bn'
                   ? 'শুধুমাত্র নাগরিক ও ইউডিসি অ্যাকাউন্টের জন্য'
                   : 'Citizen & UDC Accounts Only'}
               </h2>
-              <p className="text-xs text-[#426357] dark:text-emerald-200/80 max-w-md mx-auto">
+              <p className="text-xs text-[#3C5242] dark:text-[#D5E2D4]/80 max-w-md mx-auto">
                 {lang === 'bn'
                   ? 'স্টাফ অ্যাকাউন্ট থেকে নাগরিক আইনি সহায়তা আবেদন জমা দেওয়া যায় না। আপনার কোনো খসড়া থাকলে সেটি সেশন মেমরিতে সংরক্ষিত রয়েছে।'
                   : 'Staff accounts cannot submit citizen legal-aid applications. Any unsubmitted draft remains safely preserved in session memory.'}
@@ -879,11 +963,11 @@ function JurisConnectApp() {
               isAdminUser={isAdminUser}
             />
           ) : (
-            <div className="bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-2xl p-8 text-center space-y-3 my-8">
-              <h2 className="text-lg font-bold text-[#0A2E23] dark:text-white">
+            <div className="bg-white dark:bg-[#0E241A] border border-[#DFD8BA] dark:border-[#224A38] rounded-2xl p-8 text-center space-y-3 my-8">
+              <h2 className="text-lg font-bold text-[#11291D] dark:text-[#F7F4E8]">
                 {lang === 'bn' ? 'শুধুমাত্র অনুমোদিত কর্মকর্তাদের জন্য' : 'Authorized Legal Aid Staff Only'}
               </h2>
-              <p className="text-xs text-[#426357] dark:text-emerald-200/80 max-w-md mx-auto">
+              <p className="text-xs text-[#3C5242] dark:text-[#D5E2D4]/80 max-w-md mx-auto">
                 {lang === 'bn'
                   ? 'DLAO কেস ডেস্ক শুধুমাত্র অনুমোদিত DLAO কর্মকর্তা, কেস সাপোর্ট, প্যানেল আইনজীবী ও চেয়ারম্যানদের জন্য সংরক্ষিত।'
                   : 'The DLAO Case Desk is restricted to administrator-provisioned DLAO officers, case support staff, panel lawyers, and committee chairs.'}
@@ -927,11 +1011,11 @@ function JurisConnectApp() {
               isAdminUser={isAdminUser}
             />
           ) : (
-            <div className="bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-2xl p-8 text-center space-y-3 my-8">
-              <h2 className="text-lg font-bold text-[#0A2E23] dark:text-white">
+            <div className="bg-white dark:bg-[#0E241A] border border-[#DFD8BA] dark:border-[#224A38] rounded-2xl p-8 text-center space-y-3 my-8">
+              <h2 className="text-lg font-bold text-[#11291D] dark:text-[#F7F4E8]">
                 {lang === 'bn' ? 'তদারকি ও প্রশাসন কনসোল সংরক্ষিত' : 'Supervisory & Admin Access Restricted'}
               </h2>
-              <p className="text-xs text-[#426357] dark:text-emerald-200/80 max-w-md mx-auto">
+              <p className="text-xs text-[#3C5242] dark:text-[#D5E2D4]/80 max-w-md mx-auto">
                 {lang === 'bn'
                   ? 'এই কনসোল শুধুমাত্র জেলা চেয়ারম্যান, DLAO এবং সিস্টেম অ্যাডমিনিস্ট্রেটরদের জন্য।'
                   : 'Supervisory analytics and RBAC provisioning are restricted to authorized DLAO officers, committee chairs, and administrators.'}
@@ -959,14 +1043,14 @@ function JurisConnectApp() {
           aria-label="Account profile and safe contact drawer"
           className="fixed inset-0 z-50 bg-black/50 flex justify-end"
         >
-          <div className="w-full max-w-md bg-white dark:bg-[#0B261E] h-full p-6 overflow-y-auto flex flex-col justify-between border-l border-[#CBECE0] dark:border-[#164638]">
+          <div className="w-full max-w-md bg-white dark:bg-[#0E241A] h-full p-6 overflow-y-auto flex flex-col justify-between border-l border-[#DFD8BA] dark:border-[#224A38]">
             <div className="space-y-6">
-              <div className="flex items-center justify-between border-b border-[#CBECE0] dark:border-[#164638] pb-4">
+              <div className="flex items-center justify-between border-b border-[#DFD8BA] dark:border-[#224A38] pb-4">
                 <div>
-                  <h3 className="text-lg font-bold text-[#0A2E23] dark:text-white font-sans">
+                  <h3 className="text-lg font-bold text-[#11291D] dark:text-[#F7F4E8] font-sans">
                     {profile.displayName}
                   </h3>
-                  <p className="text-xs text-[#426357] dark:text-emerald-200/70">
+                  <p className="text-xs text-[#3C5242] dark:text-[#D5E2D4]/75">
                     Role: {profile.role} · {profile.district}
                   </p>
                 </div>
@@ -974,19 +1058,19 @@ function JurisConnectApp() {
                   type="button"
                   onClick={() => setProfileDrawerOpen(false)}
                   aria-label="Close account drawer"
-                  className="p-1.5 text-[#426357] hover:text-[#0A2E23] dark:text-emerald-200 dark:hover:text-white cursor-pointer"
+                  className="p-1.5 text-[#3C5242] hover:text-[#11291D] dark:text-[#D5E2D4] dark:hover:text-white cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               <form onSubmit={handleSavePrivateProfile} className="space-y-4">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#059669] dark:text-[#6EE7B7]">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#9A6704] dark:text-[#F4C44E]">
                   <ShieldCheck className="w-4 h-4" />
                   <span>PII-Isolated Safe Contact &amp; Consent Settings</span>
                 </div>
                 <div>
-                  <label className="block text-xs text-[#426357] dark:text-emerald-100/80 mb-1">
+                  <label className="block text-xs text-[#3C5242] dark:text-[#D5E2D4]/85 mb-1">
                     Phone Number
                   </label>
                   <input
@@ -994,11 +1078,11 @@ function JurisConnectApp() {
                     value={phoneInput}
                     onChange={(e) => setPhoneInput(e.target.value)}
                     placeholder="+880 1XXX-XXXXXX"
-                    className="w-full px-3 py-2 text-xs bg-[#F3FBF7] dark:bg-[#103228] border border-[#CBECE0] dark:border-[#1D5242] rounded-lg font-mono dark:text-white"
+                    className="w-full px-3 py-2 text-xs bg-[#FAF8F0] dark:bg-[#153326] border border-[#DFD8BA] dark:border-[#2D5D46] rounded-lg font-mono dark:text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-[#426357] dark:text-emerald-100/80 mb-1">
+                  <label className="block text-xs text-[#3C5242] dark:text-[#D5E2D4]/85 mb-1">
                     NID Last 4 Digits
                   </label>
                   <input
@@ -1007,11 +1091,11 @@ function JurisConnectApp() {
                     value={nidInput}
                     onChange={(e) => setNidInput(e.target.value)}
                     placeholder="e.g. 4821"
-                    className="w-full px-3 py-2 text-xs bg-[#F3FBF7] dark:bg-[#103228] border border-[#CBECE0] dark:border-[#1D5242] rounded-lg font-mono dark:text-white"
+                    className="w-full px-3 py-2 text-xs bg-[#FAF8F0] dark:bg-[#153326] border border-[#DFD8BA] dark:border-[#2D5D46] rounded-lg font-mono dark:text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-[#426357] dark:text-emerald-100/80 mb-1">
+                  <label className="block text-xs text-[#3C5242] dark:text-[#D5E2D4]/85 mb-1">
                     District / Union Address
                   </label>
                   <input
@@ -1019,29 +1103,37 @@ function JurisConnectApp() {
                     value={addressInput}
                     onChange={(e) => setAddressInput(e.target.value)}
                     placeholder="Upazila, Union, or Ward"
-                    className="w-full px-3 py-2 text-xs bg-[#F3FBF7] dark:bg-[#103228] border border-[#CBECE0] dark:border-[#1D5242] rounded-lg dark:text-white"
+                    className="w-full px-3 py-2 text-xs bg-[#FAF8F0] dark:bg-[#153326] border border-[#DFD8BA] dark:border-[#2D5D46] rounded-lg dark:text-white"
                   />
                 </div>
-                <label className="flex items-start gap-2 text-xs text-[#426357] dark:text-emerald-100/80 cursor-pointer">
+                <label className="flex items-start gap-2 text-xs text-[#3C5242] dark:text-[#D5E2D4]/85 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={safeContactPref}
                     onChange={(e) => setSafeContactPref(e.target.checked)}
-                    className="mt-0.5 accent-[#059669]"
+                    className="mt-0.5 accent-[#146B47]"
                   />
                   <span>{t.safeContactText}</span>
                 </label>
                 <button
                   type="submit"
                   disabled={savingPrivate}
-                  className="w-full py-2.5 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-lg cursor-pointer disabled:opacity-50"
+                  className="w-full py-2.5 text-xs font-semibold text-white bg-[#146B47] hover:bg-[#0F5338] rounded-lg cursor-pointer disabled:opacity-50"
                 >
                   {savingPrivate ? 'Saving...' : 'Save Private Contact Details'}
                 </button>
               </form>
             </div>
 
-            <div className="pt-6 border-t border-[#CBECE0] dark:border-[#164638]">
+            <div className="pt-6 border-t border-[#DFD8BA] dark:border-[#224A38] space-y-2.5">
+              <button
+                type="button"
+                onClick={handleOpenDashboard}
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 text-xs font-semibold text-white bg-[#146B47] hover:bg-[#0F5338] rounded-lg cursor-pointer"
+              >
+                <LayoutDashboard className="w-4 h-4 text-[#F4C44E]" />
+                <span>{lang === 'bn' ? 'আমার ড্যাশবোর্ডে যান' : 'Go to My Dashboard'}</span>
+              </button>
               <button
                 type="button"
                 onClick={handleSignOut}
@@ -1058,19 +1150,19 @@ function JurisConnectApp() {
       {/* Institutional Support Network Carousel Immediately Above Footer */}
       {activeTab === 'overview' && <InstitutionalSupportSection lang={lang} />}
 
-      {/* Professional Mint-Forest Multi-Column Footer */}
-      <footer className="bg-[#062920] text-emerald-50 border-t border-[#124A3B] mt-auto">
+      {/* Botanical Forest & Burnished Gold Multi-Column Footer */}
+      <footer className="bg-[#0A2218] text-[#EAECE2] border-t border-[#224A38] mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-emerald-200/15">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-[#F4C44E]/18">
             <div className="md:col-span-5 space-y-4">
               <div className="flex items-center gap-3">
                 <JurisConnectLogo className="w-9 h-9" />
                 <div>
                   <span className="text-lg font-bold text-white block font-sans">{t.brand}</span>
-                  <span className="text-xs text-[#6EE7B7]">{t.brandSub}</span>
+                  <span className="text-xs text-[#F4C44E]">{t.brandSub}</span>
                 </div>
               </div>
-              <p className="text-xs text-emerald-100/80 leading-relaxed max-w-md">
+              <p className="text-xs text-[#D5E2D4]/85 leading-relaxed max-w-md">
                 {lang === 'bn'
                   ? 'বাংলাদেশের নাগরিকদের জন্য এআই-সহায়তা ও মানব-তত্ত্বাবধানে পরিচালিত সমন্বিত ডিজিটাল আইনি সহায়তা প্ল্যাটফর্ম। চূড়ান্ত আইনি সিদ্ধান্ত সর্বদা অনুমোদিত জেলা লিগাল এইড কর্মকর্তার মাধ্যমে গৃহীত হয়।'
                   : 'AI-powered legal aid intelligence & unified case management platform for Bangladesh. AI assists intake and document intelligence; authorized District Legal Aid Officers retain all final legal decisions.'}
@@ -1082,30 +1174,30 @@ function JurisConnectApp() {
             </div>
 
             <div className="md:col-span-3 space-y-3">
-              <p className="text-xs font-bold text-white uppercase tracking-wider">Workspaces</p>
-              <ul className="space-y-2 text-xs text-emerald-100/80">
+              <p className="text-xs font-bold text-[#F4C44E] uppercase tracking-wider">Workspaces</p>
+              <ul className="space-y-2 text-xs text-[#D5E2D4]/85">
                 <li>
-                  <button type="button" onClick={() => setActiveTab('overview')} className="hover:text-[#6EE7B7] cursor-pointer">
+                  <button type="button" onClick={() => setActiveTab('overview')} className="hover:text-[#F4C44E] cursor-pointer">
                     {t.navOverview}
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => handleProtectedTab('citizen')} className="hover:text-[#6EE7B7] cursor-pointer">
+                  <button type="button" onClick={() => handleProtectedTab('citizen')} className="hover:text-[#F4C44E] cursor-pointer">
                     {t.navCitizen}
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => handleProtectedTab('dlao')} className="hover:text-[#6EE7B7] cursor-pointer">
+                  <button type="button" onClick={() => handleProtectedTab('dlao')} className="hover:text-[#F4C44E] cursor-pointer">
                     {t.navDlao}
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => handleProtectedTab('mediation')} className="hover:text-[#6EE7B7] cursor-pointer">
+                  <button type="button" onClick={() => handleProtectedTab('mediation')} className="hover:text-[#F4C44E] cursor-pointer">
                     {t.navMediation}
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => handleProtectedTab('ai')} className="hover:text-[#6EE7B7] cursor-pointer">
+                  <button type="button" onClick={() => handleProtectedTab('ai')} className="hover:text-[#F4C44E] cursor-pointer">
                     {t.navAi}
                   </button>
                 </li>
@@ -1113,21 +1205,21 @@ function JurisConnectApp() {
             </div>
 
             <div className="md:col-span-4 space-y-3">
-              <p className="text-xs font-bold text-white uppercase tracking-wider">
+              <p className="text-xs font-bold text-[#F4C44E] uppercase tracking-wider">
                 Access Channels &amp; Oversight
               </p>
-              <div className="space-y-2 text-xs text-emerald-100/80 font-mono">
+              <div className="space-y-2 text-xs text-[#D5E2D4]/85 font-mono">
                 <p>National Legal Aid Helpline: 16699 (24/7 Toll-Free)</p>
                 <p>Offline Feature Phone USSD: *16699#</p>
                 <p>District Coverage: 64 DLAO Offices · 4,500+ UDCs</p>
               </div>
-              <p className="text-[11px] text-emerald-200/70 pt-2">
+              <p className="text-[11px] text-[#D5E2D4]/70 pt-2">
                 Grounded in the Legal Aid Services Act 2000 &amp; Family Courts Act 2023. Fictional demonstration cases are clearly labeled.
               </p>
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-emerald-200/70">
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#D5E2D4]/75">
             <span>© 2026 JurisConnect · Digital Legal Aid Platform for Bangladesh</span>
             <span>One Citizen · One Unified Case ID · Human-Supervised AI</span>
           </div>

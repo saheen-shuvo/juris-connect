@@ -44,16 +44,16 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
       aria-modal="true"
       aria-label={`Document preview: ${preview.record.documentTitle}`}
     >
-      <div className="bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#1D5242] rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-        <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-[#CBECE0] dark:border-[#164638] bg-[#F3FBF7] dark:bg-[#103228]">
-          <div className="min-w-0">
+      <div className="bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#1D5242] rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+        <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 px-4 sm:px-5 py-3 sm:py-3.5 border-b border-[#CBECE0] dark:border-[#164638] bg-[#F3FBF7] dark:bg-[#103228]">
+          <div className="min-w-0 flex-1">
             <p className="text-xs font-bold text-[#0A2E23] dark:text-white truncate flex items-center gap-1.5">
               <FileText className="w-4 h-4 text-[#059669] shrink-0" />
               <span className="truncate">{preview.record.documentTitle}</span>
             </p>
             <p className="text-[11px] text-[#547A6C] dark:text-emerald-200/75 truncate flex items-center gap-1.5 mt-0.5">
               <ShieldCheck className="w-3.5 h-3.5 text-[#059669] shrink-0" />
-              <span>
+              <span className="truncate">
                 {preview.record.fileName} · {preview.mimeType} · Verified authenticated access
               </span>
             </p>
@@ -78,7 +78,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
           </div>
         </div>
 
-        <div className="flex-1 overflow-auto p-4 bg-[#F7FCF9] dark:bg-[#071A14] flex items-center justify-center min-h-[280px]">
+        <div className="flex-1 overflow-auto p-3 sm:p-4 bg-[#F7FCF9] dark:bg-[#071A14] flex items-center justify-center min-h-[240px]">
           {isImage && (
             <img
               src={objectUrl}
@@ -87,7 +87,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
             />
           )}
           {isAudio && (
-            <div className="w-full max-w-lg bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-xl p-6 space-y-3 text-center">
+            <div className="w-full max-w-lg bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-xl p-5 sm:p-6 space-y-3 text-center">
               <p className="text-xs font-semibold text-[#0A2E23] dark:text-white">
                 VoiceBridge Intake Audio Playback
               </p>
@@ -98,7 +98,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
             <iframe
               src={objectUrl}
               title={preview.record.documentTitle}
-              className="w-full h-[70vh] rounded-lg border border-[#CBECE0] dark:border-[#164638] bg-white"
+              className="w-full h-[60vh] sm:h-[70vh] rounded-lg border border-[#CBECE0] dark:border-[#164638] bg-white"
             />
           )}
           {!isImage && !isAudio && !isPdf && (

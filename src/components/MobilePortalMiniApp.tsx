@@ -72,6 +72,7 @@ import {
   type HelplineSimulatorController,
 } from './Helpline16699Simulator';
 import { VoiceBridgePanel, type VoiceBridgeApplyPayload } from './VoiceBridgePanel';
+import { JurisConnectLogo } from './OfficialEmblems';
 
 export interface MobilePortalMiniAppHookProps {
   lang: Lang;
@@ -823,7 +824,7 @@ export const MobilePortalMiniApp: React.FC<MobilePortalMiniAppProps> = ({
               <ArrowLeft className="w-3.5 h-3.5" />
             </button>
           ) : (
-            <ShieldCheck className="w-3.5 h-3.5 text-[#059669] shrink-0" />
+            <JurisConnectLogo className={isCompact ? 'w-4 h-4 shrink-0' : 'w-6 h-6 shrink-0'} />
           )}
           <span
             className={

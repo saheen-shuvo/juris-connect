@@ -27,6 +27,7 @@ interface LawyerDashboardProps {
   onToggleDarkMode: () => void;
   onOpenProfile: () => void;
   onSignOut: () => void;
+  onNavigateOverview?: () => void;
   brandTitle: string;
 }
 
@@ -44,6 +45,7 @@ export const LawyerDashboard: React.FC<LawyerDashboardProps> = ({
   onToggleDarkMode,
   onOpenProfile,
   onSignOut,
+  onNavigateOverview,
   brandTitle,
 }) => {
   const [activeTab, setActiveTab] = useState<string>('dlao');
@@ -66,6 +68,7 @@ export const LawyerDashboard: React.FC<LawyerDashboardProps> = ({
       onToggleDarkMode={onToggleDarkMode}
       onOpenProfile={onOpenProfile}
       onSignOut={onSignOut}
+      onNavigateOverview={onNavigateOverview}
       brandTitle={brandTitle}
       activeTab={activeTab}
       onSelectTab={setActiveTab}

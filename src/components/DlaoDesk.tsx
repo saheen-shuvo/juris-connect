@@ -53,6 +53,7 @@ import {
   DocumentPreviewModal,
   type ActiveDocumentPreview,
 } from './DocumentPreviewModal';
+import { NlasoInstitutionalSeal } from './OfficialEmblems';
 
 interface DlaoDeskProps {
   lang: Lang;
@@ -529,17 +530,20 @@ export const DlaoDesk: React.FC<DlaoDeskProps> = ({
   return (
     <div className="space-y-8 pb-12">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#CBECE0] dark:border-[#164638] pb-5">
-        <div>
-          <p className="text-xs font-medium text-[#059669] dark:text-[#6EE7B7] mb-1">
-            {isLawyer
-              ? 'Assigned Cases Only · Evidence Viewer · Confidential Legal Notes · Deadlines'
-              : isCaseSupport
-                ? 'Case Register · Status Tracking · Follow-Up Tasks · CSV Reporting'
-                : 'Human-Supervised AI Intelligence · Eligibility · Lawyer Assignment · Inter-District Transfer'}
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#0A2E23] dark:text-white tracking-tight">
-            {deskHeading}
-          </h2>
+        <div className="flex items-center gap-3.5">
+          <NlasoInstitutionalSeal className="w-11 h-11 shrink-0 hidden sm:flex" />
+          <div>
+            <p className="text-xs font-medium text-[#059669] dark:text-[#6EE7B7] mb-1">
+              {isLawyer
+                ? 'Assigned Cases Only · Evidence Viewer · Confidential Legal Notes · Deadlines'
+                : isCaseSupport
+                  ? 'Case Register · Status Tracking · Follow-Up Tasks · CSV Reporting'
+                  : 'Human-Supervised AI Intelligence · Eligibility · Lawyer Assignment · Inter-District Transfer'}
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0A2E23] dark:text-white tracking-tight">
+              {deskHeading}
+            </h2>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs font-mono tabular-nums text-[#426357] dark:text-emerald-100/80">
           <span>Total: {cases.length}</span>
@@ -556,6 +560,31 @@ export const DlaoDesk: React.FC<DlaoDeskProps> = ({
             <Download className="w-3.5 h-3.5 text-[#059669]" />
             <span>Export CSV</span>
           </button>
+        </div>
+      </div>
+
+      {/* Institutional Context Strip with Real Dhaka Legal Aid Office Photo */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-2xl overflow-hidden shadow-xs">
+        <div className="lg:col-span-4 h-36 lg:h-auto min-h-[140px] bg-gradient-to-br from-[#064E3B] to-[#059669] flex items-center justify-center relative">
+          <img
+            src="/src/assets/images/hero_legal_aid_dhaka_1795179094861.jpg"
+            alt="District Legal Aid Office in Bangladesh"
+            referrerPolicy="no-referrer"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+            className="w-full h-full object-cover"
+          />
+        </div>
+        <div className="lg:col-span-8 p-5 sm:p-6 flex flex-col justify-center space-y-1.5">
+          <p className="text-xs font-semibold text-[#059669] dark:text-[#6EE7B7]">
+            {profile.district} District Legal Aid Office · {isLawyer ? 'Panel Advocate Chamber' : 'DLAO Operations Desk'}
+          </p>
+          <p className="text-sm text-[#426357] dark:text-emerald-100/80 leading-relaxed">
+            {isLawyer
+              ? 'Review assigned client evidence, record confidential legal strategy notes, and coordinate hearing dates under Bangladesh Bar Council standards.'
+              : 'Verify citizen eligibility under the Legal Aid Services Act 2000, assign Bar Council panel advocates, and manage inter-district referrals.'}
+          </p>
         </div>
       </div>
 
@@ -642,18 +671,18 @@ export const DlaoDesk: React.FC<DlaoDeskProps> = ({
         </div>
 
         {/* Right Detail Workspace */}
-        <div className="lg:col-span-7 space-y-6">
+        <div className="lg:col-span-7 space-y-6 min-w-0">
           {selected ? (
-            <div className="bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-2xl p-6 space-y-6">
+            <div className="bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-2xl p-4 sm:p-6 space-y-6">
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#CBECE0] dark:border-[#164638] pb-4">
-                <div>
+                <div className="min-w-0">
                   <p className="font-mono text-xs font-semibold text-[#059669] dark:text-[#6EE7B7]">
                     {selected.caseCode} · {selected.category}
                   </p>
-                  <h3 className="text-xl font-bold text-[#0A2E23] dark:text-white mt-1">
+                  <h3 className="text-lg sm:text-xl font-bold text-[#0A2E23] dark:text-white mt-1 break-words">
                     {selected.title}
                   </h3>
-                  <p className="text-xs text-[#547A6C] dark:text-emerald-200/70 mt-1">
+                  <p className="text-xs text-[#547A6C] dark:text-emerald-200/70 mt-1 break-words">
                     Applicant: {selected.applicantName} · District: {selected.district}
                     {selected.transferredFromDistrict
                       ? ` (Transferred from ${selected.transferredFromDistrict})`
@@ -667,12 +696,12 @@ export const DlaoDesk: React.FC<DlaoDeskProps> = ({
                     type="button"
                     onClick={handleOfficerAiReview}
                     disabled={aiLoading}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#B45309] dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 border border-amber-200 dark:border-amber-800 rounded-lg transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#B45309] dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 border border-amber-200 dark:border-amber-800 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {aiLoading ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
                     ) : (
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Sparkles className="w-3.5 h-3.5 shrink-0" />
                     )}
                     <span>{aiLoading ? 'Analyzing...' : 'Run Case Analysis (Gemini)'}</span>
                   </button>
@@ -701,7 +730,7 @@ export const DlaoDesk: React.FC<DlaoDeskProps> = ({
               {/* Uploaded Case Documents Viewer (Firebase Storage + OCR) */}
               <div className="bg-[#F3FBF7] dark:bg-[#103228] border border-[#CBECE0] dark:border-[#1D5242] rounded-xl p-4 space-y-2.5">
                 <p className="text-xs font-bold text-[#0A2E23] dark:text-white flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-[#059669]" />
+                  <FileText className="w-3.5 h-3.5 text-[#059669] shrink-0" />
                   <span>Uploaded Evidence &amp; Documents ({caseDocs.length})</span>
                 </p>
                 {docAccessError && (
@@ -720,8 +749,8 @@ export const DlaoDesk: React.FC<DlaoDeskProps> = ({
                         key={d.id}
                         className="bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-lg p-3 text-xs space-y-1"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-[#0A2E23] dark:text-white">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-[#0A2E23] dark:text-white break-all">
                             {d.documentTitle} ({d.fileName})
                           </span>
                           <button

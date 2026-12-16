@@ -15,6 +15,7 @@ interface DashboardLayoutProps {
   onToggleDarkMode: () => void;
   onOpenProfile: () => void;
   onSignOut: () => void;
+  onNavigateOverview?: () => void;
   brandTitle: string;
   activeTab: string;
   onSelectTab: (tabId: string) => void;
@@ -30,6 +31,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   onToggleDarkMode,
   onOpenProfile,
   onSignOut,
+  onNavigateOverview = () => {},
   brandTitle,
   activeTab,
   onSelectTab,
@@ -38,7 +40,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const navItems = getNavItemsForRole(profile.role);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3FBF7] dark:bg-[#061913] text-[#0A2E23] dark:text-emerald-50 font-sans">
+    <div className="min-h-screen flex flex-col bg-[#FAF8F0] dark:bg-[#081811] text-[#11291D] dark:text-[#F7F4E8] font-sans">
       <DashboardHeader
         user={user}
         profile={profile}
@@ -48,6 +50,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         onToggleDarkMode={onToggleDarkMode}
         onOpenProfile={onOpenProfile}
         onSignOut={onSignOut}
+        onNavigateOverview={onNavigateOverview}
         brandTitle={brandTitle}
       />
 
@@ -57,6 +60,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             navItems={navItems}
             activeTab={activeTab}
             onSelectTab={onSelectTab}
+            onNavigateOverview={onNavigateOverview}
             lang={lang}
             profile={profile}
           />

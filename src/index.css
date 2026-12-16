@@ -7,11 +7,38 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+:root {
+  --jc-canvas: #FAF8F0;
+  --jc-surface: #FFFFFF;
+  --jc-surface-muted: #F2EFE2;
+  --jc-border: #DFD8BA;
+  --jc-ink: #11291D;
+  --jc-ink-muted: #3C5242;
+  --jc-green: #146B47;
+  --jc-green-hover: #0F5338;
+  --jc-gold: #9A6704;
+  --jc-gold-bright: #E5B022;
+}
+
+.dark {
+  --jc-canvas: #081811;
+  --jc-surface: #0E241A;
+  --jc-surface-muted: #153326;
+  --jc-border: #224A38;
+  --jc-ink: #F7F4E8;
+  --jc-ink-muted: #D5E2D4;
+  --jc-green: #1C7C54;
+  --jc-green-hover: #146B47;
+  --jc-gold: #F4C44E;
+  --jc-gold-bright: #F4C44E;
+}
+
 @layer base {
   html,
   body {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   h1,

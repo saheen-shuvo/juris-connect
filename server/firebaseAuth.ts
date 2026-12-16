@@ -1,6 +1,9 @@
 import fs from 'fs';
 import path from 'path';
+import { createRequire } from 'node:module';
 import type { Request } from 'express';
+
+const require = createRequire(import.meta.url);
 
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'saheenshuvo182@gmail.com';
 
@@ -48,10 +51,16 @@ export function getPublicFirebaseConfig(): PublicFirebaseConfig {
       const cwdPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
       if (fs.existsSync(cwdPath)) {
         fileConfig = JSON.parse(fs.readFileSync(cwdPath, 'utf8')) as Partial<PublicFirebaseConfig>;
+      } else {
+        fileConfig = require('../firebase-applet-config.json') as Partial<PublicFirebaseConfig>;
       }
     }
   } catch {
-    // Fallback to environment variables if local JSON file is unavailable
+    try {
+      fileConfig = require('../firebase-applet-config.json') as Partial<PublicFirebaseConfig>;
+    } catch {
+      // Fallback to environment variables if local JSON file is unavailable
+    }
   }
 
   cachedConfig = {

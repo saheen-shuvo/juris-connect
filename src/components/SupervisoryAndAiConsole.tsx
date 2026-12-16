@@ -48,6 +48,10 @@ import {
 } from '../lib/storageValidation';
 import { CaseAiSupportPanel } from './CaseAiSupportPanel';
 import { EvalAndDemoConsole } from './EvalAndDemoConsole';
+import {
+  BangladeshCivicSeal,
+  NlasoInstitutionalSeal,
+} from './OfficialEmblems';
 
 interface SupervisoryConsoleProps {
   lang: Lang;
@@ -287,13 +291,16 @@ export const SupervisoryConsole: React.FC<SupervisoryConsoleProps> = ({
   return (
     <div className="space-y-10 pb-12">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#CBECE0] dark:border-[#164638] pb-5">
-        <div>
-          <p className="text-xs font-medium text-[#059669] dark:text-[#6EE7B7] mb-1">
-            NLASO Monitoring · District Chairman Supervision · Audit Trail
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#0A2E23] dark:text-white tracking-tight">
-            {t.supervisoryTitle}
-          </h2>
+        <div className="flex items-center gap-3.5">
+          <NlasoInstitutionalSeal className="w-11 h-11 shrink-0 hidden sm:flex" />
+          <div>
+            <p className="text-xs font-medium text-[#059669] dark:text-[#6EE7B7] mb-1">
+              NLASO Monitoring · District Chairman Supervision · Audit Trail
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0A2E23] dark:text-white tracking-tight">
+              {t.supervisoryTitle}
+            </h2>
+          </div>
         </div>
         {canSupervise && (
           <button
@@ -305,6 +312,29 @@ export const SupervisoryConsole: React.FC<SupervisoryConsoleProps> = ({
             <span>Export Oversight CSV</span>
           </button>
         )}
+      </div>
+
+      {/* Formal Supervisory Hall Visual Banner */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-2xl overflow-hidden shadow-xs">
+        <div className="lg:col-span-4 h-36 lg:h-auto min-h-[140px] bg-gradient-to-br from-[#064E3B] to-[#059669] flex items-center justify-center">
+          <img
+            src="/src/assets/images/supervisory_committee_hall_1797399441788.jpg"
+            alt="District Legal Aid Committee supervisory conference hall"
+            referrerPolicy="no-referrer"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+            className="w-full h-full object-cover"
+          />
+        </div>
+        <div className="lg:col-span-8 p-5 sm:p-6 flex flex-col justify-center space-y-1.5">
+          <p className="text-xs font-semibold text-[#059669] dark:text-[#6EE7B7]">
+            District Legal Aid Committee &amp; NLASO Oversight
+          </p>
+          <p className="text-sm text-[#426357] dark:text-emerald-100/80 leading-relaxed">
+            Monitor district caseload resolution metrics, record formal committee resolutions under the Legal Aid Services Act 2000, and inspect immutable RBAC audit trails.
+          </p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -387,7 +417,7 @@ export const SupervisoryConsole: React.FC<SupervisoryConsoleProps> = ({
                 {lawyerWorkload.map(([, lw]) => (
                   <div
                     key={lw.name}
-                    className="flex items-center justify-between text-xs bg-[#F3FBF7] dark:bg-[#103228] px-3 py-2 rounded-lg"
+                    className="flex flex-wrap items-center justify-between gap-1.5 text-xs bg-[#F3FBF7] dark:bg-[#103228] px-3 py-2 rounded-lg"
                   >
                     <span className="font-medium text-[#0A2E23] dark:text-white">{lw.name}</span>
                     <span className="font-mono text-[11px] text-[#426357] dark:text-emerald-100/80">
@@ -1075,21 +1105,24 @@ export const AiLegalAssistant: React.FC<AiLegalAssistantProps> = ({
   return (
     <div className="space-y-8 pb-12">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#CBECE0] dark:border-[#164638] pb-5">
-        <div>
-          <p className="text-xs font-medium text-[#B45309] dark:text-amber-400 mb-1">
-            Bangla-First AI · Document OCR · Grounded Bangladesh Legal RAG · Human-Supervised
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#0A2E23] dark:text-white tracking-tight">
-            {t.aiTitle}
-          </h2>
+        <div className="flex items-center gap-3.5">
+          <BangladeshCivicSeal className="w-11 h-11 shrink-0 hidden sm:flex" />
+          <div>
+            <p className="text-xs font-medium text-[#B45309] dark:text-amber-400 mb-1">
+              Bangla-First AI · Document OCR · Grounded Bangladesh Legal RAG · Human-Supervised
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0A2E23] dark:text-white tracking-tight">
+              {t.aiTitle}
+            </h2>
+          </div>
         </div>
 
         {/* Segmented AI Capability Switcher */}
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#E6F7F0] dark:bg-[#103228] rounded-xl">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#E6F7F0] dark:bg-[#103228] rounded-xl w-full lg:w-auto">
           <button
             type="button"
             onClick={() => setAiTab('bangla')}
-            className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+            className={`px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
               aiTab === 'bangla'
                 ? 'bg-white dark:bg-[#0B261E] text-[#0A2E23] dark:text-white shadow-xs'
                 : 'text-[#426357] dark:text-emerald-100/80'
@@ -1100,7 +1133,7 @@ export const AiLegalAssistant: React.FC<AiLegalAssistantProps> = ({
           <button
             type="button"
             onClick={() => setAiTab('ocr')}
-            className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+            className={`px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
               aiTab === 'ocr'
                 ? 'bg-white dark:bg-[#0B261E] text-[#0A2E23] dark:text-white shadow-xs'
                 : 'text-[#426357] dark:text-emerald-100/80'
@@ -1111,7 +1144,7 @@ export const AiLegalAssistant: React.FC<AiLegalAssistantProps> = ({
           <button
             type="button"
             onClick={() => setAiTab('rag')}
-            className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+            className={`px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
               aiTab === 'rag'
                 ? 'bg-white dark:bg-[#0B261E] text-[#0A2E23] dark:text-white shadow-xs'
                 : 'text-[#426357] dark:text-emerald-100/80'
@@ -1122,7 +1155,7 @@ export const AiLegalAssistant: React.FC<AiLegalAssistantProps> = ({
           <button
             type="button"
             onClick={() => setAiTab('support')}
-            className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+            className={`px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
               aiTab === 'support'
                 ? 'bg-white dark:bg-[#0B261E] text-[#0A2E23] dark:text-white shadow-xs'
                 : 'text-[#426357] dark:text-emerald-100/80'
@@ -1134,7 +1167,7 @@ export const AiLegalAssistant: React.FC<AiLegalAssistantProps> = ({
             <button
               type="button"
               onClick={() => setAiTab('eval')}
-              className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+              className={`px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                 aiTab === 'eval'
                   ? 'bg-white dark:bg-[#0B261E] text-[#0A2E23] dark:text-white shadow-xs'
                   : 'text-[#426357] dark:text-emerald-100/80'
@@ -1170,11 +1203,11 @@ export const AiLegalAssistant: React.FC<AiLegalAssistantProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <form
             onSubmit={runBanglaIntake}
-            className="lg:col-span-5 bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-2xl p-6 space-y-4"
+            className="lg:col-span-5 bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-2xl p-4 sm:p-6 space-y-4"
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-bold text-[#0A2E23] dark:text-white flex items-center gap-2">
-                <FileSearch className="w-4 h-4 text-[#059669]" />
+                <FileSearch className="w-4 h-4 text-[#059669] shrink-0" />
                 <span>Natural Bangla / English Complaint</span>
               </h3>
               <button
@@ -1278,7 +1311,7 @@ export const AiLegalAssistant: React.FC<AiLegalAssistantProps> = ({
 
                 {/* Extracted Facts */}
                 <div className="space-y-3 bg-[#F3FBF7] dark:bg-[#103228] p-4 rounded-xl border border-[#CBECE0] dark:border-[#1D5242]">
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-4 gap-3">
                     <div>
                       <p className="font-semibold text-[#0A2E23] dark:text-white mb-1">Names</p>
                       <p className="text-[#426357] dark:text-emerald-100/80">
@@ -1476,12 +1509,12 @@ export const AiLegalAssistant: React.FC<AiLegalAssistantProps> = ({
               </div>
             ) : (
               <div className="space-y-4 text-xs">
-                <div className="flex items-center justify-between border-b border-[#CBECE0] dark:border-[#164638] pb-3">
-                  <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#CBECE0] dark:border-[#164638] pb-3">
+                  <div className="min-w-0">
                     <span className="font-mono text-[#059669] dark:text-[#6EE7B7] font-semibold">
                       {ocrResult.documentType}
                     </span>
-                    <h4 className="text-base font-bold text-[#0A2E23] dark:text-white">
+                    <h4 className="text-base font-bold text-[#0A2E23] dark:text-white break-words">
                       {ocrResult.fileName}
                     </h4>
                   </div>
@@ -1523,7 +1556,7 @@ export const AiLegalAssistant: React.FC<AiLegalAssistantProps> = ({
                     {ocrResult.traceableReferences.map((ref, idx) => (
                       <div
                         key={idx}
-                        className="flex items-start justify-between gap-3 bg-[#F3FBF7] dark:bg-[#103228] px-3 py-2 rounded-lg"
+                        className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-3 bg-[#F3FBF7] dark:bg-[#103228] px-3 py-2 rounded-lg"
                       >
                         <span className="text-stone-700 dark:text-slate-200">{ref.fact}</span>
                         <span className="font-mono text-[11px] text-[#059669] dark:text-[#6EE7B7] shrink-0">

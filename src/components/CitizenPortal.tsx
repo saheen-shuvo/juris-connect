@@ -60,6 +60,10 @@ import {
   DocumentPreviewModal,
   type ActiveDocumentPreview,
 } from './DocumentPreviewModal';
+import {
+  BangladeshCivicSeal,
+  JurisConnectLogo,
+} from './OfficialEmblems';
 import { VoiceBridgePanel, type VoiceBridgeApplyPayload } from './VoiceBridgePanel';
 
 interface CitizenPortalProps {
@@ -717,15 +721,18 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
   return (
     <div className="space-y-10 pb-12">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#CBECE0] dark:border-[#164638] pb-5">
-        <div>
-          <p className="text-xs font-medium text-[#059669] dark:text-[#6EE7B7] mb-1">
-            {isUdcMode
-              ? 'UDC Entrepreneur Assisted Filing · Consent Confirmation · Unified Case ID'
-              : 'One Citizen · One Unified Case ID · Bangla-First AI & Firebase Storage Intake'}
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#0A2E23] dark:text-white tracking-tight">
-            {isUdcMode ? 'UDC Entrepreneur Assisted Intake Desk' : t.navCitizen}
-          </h2>
+        <div className="flex items-center gap-3.5">
+          <BangladeshCivicSeal className="w-11 h-11 shrink-0 hidden sm:flex" />
+          <div>
+            <p className="text-xs font-medium text-[#059669] dark:text-[#6EE7B7] mb-1">
+              {isUdcMode
+                ? 'UDC Entrepreneur Assisted Filing · Consent Confirmation · Unified Case ID'
+                : 'One Citizen · One Unified Case ID · Bangla-First AI & Firebase Storage Intake'}
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0A2E23] dark:text-white tracking-tight">
+              {isUdcMode ? 'UDC Entrepreneur Assisted Intake Desk' : t.navCitizen}
+            </h2>
+          </div>
         </div>
         {canSubmitApplication && (
           <div className="flex flex-wrap items-center gap-2">
@@ -741,17 +748,44 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
               type="button"
               onClick={handleSeedDemo}
               disabled={seeding}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#0A2E23] dark:text-slate-200 bg-white dark:bg-[#0B261E] border border-[#B5E2D1] dark:border-[#1D5242] hover:border-[#059669] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#0A2E23] dark:text-slate-200 bg-white dark:bg-[#0B261E] border border-[#B5E2D1] dark:border-[#1D5242] hover:border-[#059669] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
             >
               {seeding ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
               ) : (
-                <Database className="w-3.5 h-3.5 text-[#059669]" />
+                <Database className="w-3.5 h-3.5 text-[#059669] shrink-0" />
               )}
               <span>{t.loadDemoBtn} (Fictional)</span>
             </button>
           </div>
         )}
+      </div>
+
+      {/* Citizen Consultation Visual Banner */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-2xl overflow-hidden shadow-xs">
+        <div className="lg:col-span-4 h-36 lg:h-auto min-h-[140px] bg-gradient-to-br from-[#064E3B] to-[#059669] flex items-center justify-center">
+          <img
+            src="/src/assets/images/citizen_aid_consultation_1797399440729.jpg"
+            alt="Citizen consulting with legal aid advocate"
+            referrerPolicy="no-referrer"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+            className="w-full h-full object-cover"
+          />
+        </div>
+        <div className="lg:col-span-8 p-5 sm:p-6 flex flex-col justify-center space-y-1.5">
+          <p className="text-xs font-semibold text-[#059669] dark:text-[#6EE7B7]">
+            {isUdcMode
+              ? 'Union Digital Centre Assisted Intake · Legal Aid Act 2000'
+              : 'Free Government Legal Aid · National Helpline 16699'}
+          </p>
+          <p className="text-sm text-[#426357] dark:text-emerald-100/80 leading-relaxed">
+            {isUdcMode
+              ? 'Assist rural citizens to submit structured legal aid applications in Bangla with consent verification and instant Unified Case ID tracking.'
+              : 'Apply confidentially in Bangla or English, upload supporting documents, and follow every DLAO review, panel lawyer assignment, and hearing milestone.'}
+          </p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -1266,7 +1300,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                           : 'hover:bg-[#ECFDF5] dark:hover:bg-[#103228]/70'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2 mb-1">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1">
                         <span className="font-mono tabular-nums text-xs font-semibold text-[#059669] dark:text-[#6EE7B7]">
                           {c.caseCode}
                         </span>
@@ -1311,21 +1345,21 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-2xl p-6 space-y-6"
+              className="bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-2xl p-4 sm:p-6 space-y-6"
             >
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#CBECE0] dark:border-[#164638] pb-4">
-                <div>
+                <div className="min-w-0">
                   <p className="font-mono text-xs font-semibold text-[#059669] dark:text-[#6EE7B7]">
                     {selectedCase.caseCode} · {selectedCase.district}
                   </p>
-                  <h4 className="text-lg font-bold text-[#0A2E23] dark:text-white mt-1">
+                  <h4 className="text-lg font-bold text-[#0A2E23] dark:text-white mt-1 break-words">
                     {selectedCase.title}
                   </h4>
                   <p className="text-[11px] text-[#547A6C] dark:text-emerald-200/70 mt-0.5">
                     Safe Contact: {selectedCase.safeContactPreferred ? selectedCase.safeContactWindow || 'Enabled' : 'Standard'}
                   </p>
                 </div>
-                <div className="text-right">
+                <div className="sm:text-right">
                   <p className="text-xs text-[#547A6C] dark:text-emerald-200/70">Current Stage</p>
                   <p className="text-sm font-bold text-[#0A2E23] dark:text-white">
                     {selectedCase.status}
@@ -1460,7 +1494,7 @@ export const CitizenPortal: React.FC<CitizenPortalProps> = ({
                           <p className="font-semibold text-[#0A2E23] dark:text-white truncate">
                             {d.documentTitle}
                           </p>
-                          <p className="text-[11px] text-[#547A6C] dark:text-emerald-200/70">
+                          <p className="text-[11px] text-[#547A6C] dark:text-emerald-200/70 break-all">
                             {d.fileName} · {Math.max(1, Math.round(d.sizeBytes / 1024))} KB
                             {d.ocrConfidence ? ` · OCR: ${d.ocrConfidence}` : ''}
                           </p>

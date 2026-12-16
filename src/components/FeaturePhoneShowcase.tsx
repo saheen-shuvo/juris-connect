@@ -355,10 +355,10 @@ export const FeaturePhoneShowcase: React.FC<FeaturePhoneShowcaseProps> = ({
 
   return (
     <section className="py-6">
-      <div className="bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-3xl p-6 sm:p-10 lg:p-12 shadow-xs">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div className="bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-3xl p-4 sm:p-10 lg:p-12 shadow-xs">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Explanatory Content */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="lg:col-span-7 space-y-5 sm:space-y-6 min-w-0">
             <div className="space-y-2">
               <p className="text-xs font-semibold text-[#059669] dark:text-[#6EE7B7] tracking-wide">
                 {lang === 'bn'
@@ -379,17 +379,17 @@ export const FeaturePhoneShowcase: React.FC<FeaturePhoneShowcaseProps> = ({
             </p>
 
             {/* Mode Segmented Toggle */}
-            <div className="inline-flex items-center gap-1 p-1 bg-[#E6F7F0] dark:bg-[#103228] border border-[#CBECE0] dark:border-[#1D5242] rounded-xl">
+            <div className="flex flex-col sm:inline-flex sm:flex-row items-stretch sm:items-center gap-1 p-1 bg-[#E6F7F0] dark:bg-[#103228] border border-[#CBECE0] dark:border-[#1D5242] rounded-xl w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => setDisplayMode('miniapp')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg cursor-pointer transition-colors text-center ${
                   displayMode === 'miniapp'
                     ? 'bg-[#059669] text-white shadow-xs'
                     : 'text-[#0A2E23] dark:text-emerald-100 hover:bg-white/60 dark:hover:bg-[#0B261E]'
                 }`}
               >
-                <Smartphone className="w-3.5 h-3.5" />
+                <Smartphone className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {lang === 'bn' ? 'ইন্টারেক্টিভ মোবাইল পোর্টাল' : 'Interactive Mobile Portal'}
                 </span>
@@ -397,13 +397,13 @@ export const FeaturePhoneShowcase: React.FC<FeaturePhoneShowcaseProps> = ({
               <button
                 type="button"
                 onClick={() => setDisplayMode('storyboard')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg cursor-pointer transition-colors text-center ${
                   displayMode === 'storyboard'
                     ? 'bg-[#059669] text-white shadow-xs'
                     : 'text-[#0A2E23] dark:text-emerald-100 hover:bg-white/60 dark:hover:bg-[#0B261E]'
                 }`}
               >
-                <Film className="w-3.5 h-3.5" />
+                <Film className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {lang === 'bn' ? '*১৬৬৯৯# স্টোরিবোর্ড প্রিভিউ' : 'Storyboard Preview (*16699#)'}
                 </span>
@@ -438,13 +438,13 @@ export const FeaturePhoneShowcase: React.FC<FeaturePhoneShowcaseProps> = ({
                   })}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
                   <button
                     type="button"
                     onClick={() => setExpandedOpen(true)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-lg transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-lg transition-colors cursor-pointer text-center"
                   >
-                    <Maximize2 className="w-4 h-4" />
+                    <Maximize2 className="w-4 h-4 shrink-0" />
                     <span>
                       {lang === 'bn'
                         ? 'বড় স্ক্রিনে মোবাইল পোর্টাল খুলুন'
@@ -454,9 +454,9 @@ export const FeaturePhoneShowcase: React.FC<FeaturePhoneShowcaseProps> = ({
                   <button
                     type="button"
                     onClick={() => setHelplineModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#047857] dark:text-[#6EE7B7] bg-[#D1FAE5] dark:bg-[#123D30] hover:bg-[#A7F3D0] dark:hover:bg-[#194E3E] rounded-lg transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#047857] dark:text-[#6EE7B7] bg-[#D1FAE5] dark:bg-[#123D30] hover:bg-[#A7F3D0] dark:hover:bg-[#194E3E] rounded-lg transition-colors cursor-pointer text-center"
                   >
-                    <Headphones className="w-4 h-4" />
+                    <Headphones className="w-4 h-4 shrink-0" />
                     <span>
                       {lang === 'bn'
                         ? '১৬৬৯৯ হেল্পলাইন সিমুলেটর'
@@ -470,9 +470,9 @@ export const FeaturePhoneShowcase: React.FC<FeaturePhoneShowcaseProps> = ({
                       setDialBuffer('*16699#');
                       setUssdModalOpen(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-[#0A2E23] dark:text-emerald-100 bg-[#E6F7F0] dark:bg-[#103228] hover:bg-[#D1FAE5] dark:hover:bg-[#164638] rounded-lg transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-medium text-[#0A2E23] dark:text-emerald-100 bg-[#E6F7F0] dark:bg-[#103228] hover:bg-[#D1FAE5] dark:hover:bg-[#164638] rounded-lg transition-colors cursor-pointer text-center"
                   >
-                    <Phone className="w-3.5 h-3.5" />
+                    <Phone className="w-3.5 h-3.5 shrink-0" />
                     <span>
                       {lang === 'bn' ? '*১৬৬৯৯# কীপ্যাড টেস্ট' : 'Classic *16699# Keypad'}
                     </span>
@@ -749,14 +749,14 @@ export const FeaturePhoneShowcase: React.FC<FeaturePhoneShowcaseProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="Classic *16699# Feature Phone Keypad Simulator"
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
         >
-          <div className="bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-3xl max-w-2xl w-full p-6 sm:p-8 relative max-h-[95vh] overflow-y-auto">
+          <div className="bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-3xl max-w-2xl w-full p-5 pt-12 sm:p-8 relative max-h-[95vh] overflow-y-auto">
             <button
               type="button"
               onClick={() => setUssdModalOpen(false)}
               aria-label="Close simulator modal"
-              className="absolute right-5 top-5 p-2 rounded-lg text-[#426357] hover:text-[#0A2E23] dark:text-emerald-200 dark:hover:text-white bg-[#ECFDF5] dark:bg-[#103228] cursor-pointer"
+              className="absolute right-4 top-4 sm:right-5 sm:top-5 p-2 rounded-lg text-[#426357] hover:text-[#0A2E23] dark:text-emerald-200 dark:hover:text-white bg-[#ECFDF5] dark:bg-[#103228] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>

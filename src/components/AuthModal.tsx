@@ -18,12 +18,6 @@ import {
   loginWithEmail,
   registerCitizenWithEmail,
 } from '../lib/caseService';
-import {
-  DEMO_ACCOUNT_PRESETS,
-  getDemoOptionalPassword,
-  IS_DEMO_MODE,
-  type DemoAccountPreset,
-} from '../lib/demoConfig';
 import type { Lang } from '../lib/i18n';
 import { BD_DISTRICTS, type UserRole } from '../types/legalbd';
 import { JurisConnectLogo } from './OfficialEmblems';
@@ -102,14 +96,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const isBn = lang === 'bn';
 
-  const handleSelectDemoAccount = (preset: DemoAccountPreset) => {
-    if (!IS_DEMO_MODE) return;
-    setMode('signin');
-    setErrorMsg('');
-    setName(preset.displayName);
-    setEmail(preset.email);
-    setPassword(getDemoOptionalPassword());
-    setDistrict(preset.district);
+  const demoAccounts: ReadonlyArray<{ role: string; email: string }> = [
+    { role: 'Citizen', email: 'citizen@gmail.com' },
+    { role: 'UDC', email: 'udc@gmail.com' },
+    { role: 'DLAO', email: 'dlao@gmail.com' },
+    { role: 'Lawyer', email: 'lawyer@gmail.com' },
+    { role: 'Chairman', email: 'chairman@gmail.com' },
+    { role: 'Case Support', email: 'case@gmail.com' },
+    { role: 'Mediator', email: 'mediator@gmail.com' },
+    { role: 'Admin', email: 'admin@gmail.com' },
+  ];
+
+  const handleSelectDemoAccount = (demoEmail: string) => {
+    setEmail(demoEmail);
+    setPassword('12345678');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -166,13 +166,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="relative w-full max-w-md bg-white dark:bg-[#0B261E] border border-[#CBECE0] dark:border-[#164638] rounded-2xl shadow-2xl overflow-hidden my-auto font-sans">
+      <div className="relative w-full max-w-md bg-white dark:bg-[#0E241A] border border-[#DFD8BA] dark:border-[#224A38] rounded-2xl shadow-2xl overflow-hidden my-auto font-sans">
         {/* Modal Header */}
-        <div className="bg-[#062920] text-white px-6 py-5 flex items-center justify-between border-b border-[#164638]">
-          <div className="flex items-center gap-3">
+        <div className="bg-[#0A2218] text-white px-4 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-3 border-b border-[#224A38]">
+          <div className="flex items-center gap-3 min-w-0">
             <JurisConnectLogo className="w-9 h-9 shrink-0" />
-            <div>
-              <h2 id="auth-modal-title" className="text-lg font-bold tracking-tight font-sans">
+            <div className="min-w-0">
+              <h2 id="auth-modal-title" className="text-base sm:text-lg font-bold tracking-tight font-sans truncate">
                 {mode === 'signin'
                   ? isBn
                     ? 'JurisConnect সাইন ইন'
@@ -181,7 +181,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     ? 'নাগরিক অ্যাকাউন্ট তৈরি করুন'
                     : 'Create Citizen Account'}
               </h2>
-              <p className="text-xs text-[#6EE7B7]">
+              <p className="text-xs text-[#F4C44E] truncate">
                 {isBn
                   ? 'নিরাপদ আইনি সেবা অ্যাক্সেস'
                   : 'Secure Legal Aid Portal Access'}
@@ -192,64 +192,52 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close sign in dialog"
-            className="p-1.5 rounded-lg text-emerald-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[#FDE68A] hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
-          {/* Separated Development / Demo Quick-Fill Presets (Disabled in Production) */}
-          {IS_DEMO_MODE && DEMO_ACCOUNT_PRESETS.length > 0 && (
-            <div className="bg-[#F3FBF7] dark:bg-[#103228] border border-[#CBECE0] dark:border-[#1D5242] rounded-xl p-3 space-y-2">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="font-semibold text-[#0A2E23] dark:text-emerald-100">
-                  {isBn
-                    ? 'ডেভ/ডেমো অ্যাকাউন্ট প্রিসেট (ক্লিক করে ইমেইল পূরণ করুন)'
-                    : 'Dev / Demo Presets (Pre-Provisioned Accounts)'}
-                </span>
-                <span className="font-mono text-[#059669] dark:text-[#6EE7B7]">
-                  DEV ONLY
-                </span>
+        <div className="p-4 sm:p-6 space-y-5">
+          {/* Try Demo Accounts */}
+          {mode === 'signin' && (
+            <div className="bg-[#FAF8F0] dark:bg-[#153326] border border-[#DFD8BA] dark:border-[#2D5D46] rounded-xl p-3 space-y-2">
+              <div className="text-xs font-semibold text-[#9A6704] dark:text-[#F4C44E]">
+                Try Demo Accounts
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-                {DEMO_ACCOUNT_PRESETS.map((preset) => {
-                  const active = email.toLowerCase() === preset.email.toLowerCase();
+              <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-1.5">
+                {demoAccounts.map((account) => {
+                  const active = email.toLowerCase() === account.email.toLowerCase();
                   return (
                     <button
-                      key={preset.role}
+                      key={account.email}
                       type="button"
-                      onClick={() => handleSelectDemoAccount(preset)}
-                      className={`px-2.5 py-1.5 rounded-lg text-left border transition-colors cursor-pointer ${
+                      onClick={() => handleSelectDemoAccount(account.email)}
+                      className={`px-2.5 py-2 rounded-lg text-left border transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#059669] text-white border-[#059669]'
-                          : 'bg-white dark:bg-[#0B261E] text-[#0A2E23] dark:text-emerald-100 border-[#CBECE0] dark:border-[#1D5242] hover:border-[#10B981]'
+                          ? 'bg-[#146B47] text-white border-[#146B47]'
+                          : 'bg-white dark:bg-[#0E241A] text-[#11291D] dark:text-[#F7F4E8] border-[#DFD8BA] dark:border-[#2D5D46] hover:border-[#C58B12]'
                       }`}
                     >
                       <span className="block text-[11px] font-semibold truncate">
-                        {isBn ? preset.labelBn : preset.labelEn}
+                        {account.role}
                       </span>
                       <span
                         className={`block text-[10px] font-mono truncate ${
-                          active ? 'text-emerald-100' : 'text-[#547A6C] dark:text-emerald-200/70'
+                          active ? 'text-[#FDE68A]' : 'text-[#5E6D55] dark:text-[#D5E2D4]/75'
                         }`}
                       >
-                        {preset.email}
+                        {account.email}
                       </span>
                     </button>
                   );
                 })}
               </div>
-              <p className="text-[10px] text-[#547A6C] dark:text-emerald-200/70">
-                {isBn
-                  ? 'স্টাফ রোল শুধুমাত্র অ্যাডমিনিস্ট্রেটর দ্বারা নির্ধারিত হয়; এখানে স্বয়ংক্রিয়ভাবে কোনো স্টাফ অ্যাকাউন্ট তৈরি হয় না।'
-                  : 'Staff roles require prior Admin RBAC provisioning; demo quick-fill only populates pre-provisioned sign-in emails.'}
-              </p>
             </div>
           )}
 
           {/* Top Mode Tabs */}
-          <div className="grid grid-cols-2 gap-1 p-1 bg-[#E6F7F0] dark:bg-[#103228] rounded-xl">
+          <div className="grid grid-cols-2 gap-1 p-1 bg-[#F2EFE2] dark:bg-[#153326] rounded-xl">
             <button
               type="button"
               onClick={() => {
@@ -258,8 +246,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               }}
               className={`py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                 mode === 'signin'
-                  ? 'bg-white dark:bg-[#0B261E] text-[#0A2E23] dark:text-white shadow-xs'
-                  : 'text-[#426357] dark:text-emerald-200/75 hover:text-[#0A2E23]'
+                  ? 'bg-white dark:bg-[#0E241A] text-[#11291D] dark:text-white shadow-xs'
+                  : 'text-[#3C5242] dark:text-[#D5E2D4]/80 hover:text-[#11291D]'
               }`}
             >
               {isBn ? 'সাইন ইন' : 'Sign In'}
@@ -272,8 +260,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               }}
               className={`py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                 mode === 'signup'
-                  ? 'bg-white dark:bg-[#0B261E] text-[#0A2E23] dark:text-white shadow-xs'
-                  : 'text-[#426357] dark:text-emerald-200/75 hover:text-[#0A2E23]'
+                  ? 'bg-white dark:bg-[#0E241A] text-[#11291D] dark:text-white shadow-xs'
+                  : 'text-[#3C5242] dark:text-[#D5E2D4]/80 hover:text-[#11291D]'
               }`}
             >
               {isBn ? 'নাগরিক নিবন্ধন / সাইন আপ' : 'Citizen Sign Up'}
@@ -283,16 +271,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Name Field */}
             <div>
-              <label className="block text-xs font-semibold text-[#0A2E23] dark:text-emerald-100 mb-1.5">
+              <label className="block text-xs font-semibold text-[#11291D] dark:text-[#F7F4E8] mb-1.5">
                 {isBn ? 'পূর্ণ নাম' : 'Full Name'}{' '}
                 {mode === 'signin' && (
-                  <span className="font-normal text-[#547A6C] dark:text-emerald-200/60">
+                  <span className="font-normal text-[#5E6D55] dark:text-[#D5E2D4]/65">
                     ({isBn ? 'ঐচ্ছিক' : 'optional on sign in'})
                   </span>
                 )}
               </label>
               <div className="relative">
-                <UserIcon className="w-4 h-4 text-[#547A6C] absolute left-3 top-1/2 -translate-y-1/2" />
+                <UserIcon className="w-4 h-4 text-[#5E6D55] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={name}
@@ -301,18 +289,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   minLength={mode === 'signup' ? 2 : undefined}
                   maxLength={120}
                   placeholder={isBn ? 'যেমন: আমেনা বেগম' : 'e.g., Amena Begum'}
-                  className="w-full pl-9 pr-3 py-2.5 text-sm bg-[#F3FBF7] dark:bg-[#103228] border border-[#CBECE0] dark:border-[#1D5242] rounded-xl focus:outline-none focus:border-[#059669] dark:text-white"
+                  className="w-full pl-9 pr-3 py-2.5 text-sm bg-[#FAF8F0] dark:bg-[#153326] border border-[#DFD8BA] dark:border-[#2D5D46] rounded-xl focus:outline-none focus:border-[#146B47] dark:text-white"
                 />
               </div>
             </div>
 
             {/* Email Field */}
             <div>
-              <label className="block text-xs font-semibold text-[#0A2E23] dark:text-emerald-100 mb-1.5">
+              <label className="block text-xs font-semibold text-[#11291D] dark:text-[#F7F4E8] mb-1.5">
                 {isBn ? 'ইমেইল ঠিকানা' : 'Email Address'}
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#547A6C] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-[#5E6D55] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   value={email}
@@ -320,18 +308,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   required
                   maxLength={160}
                   placeholder="name@example.com"
-                  className="w-full pl-9 pr-3 py-2.5 text-sm bg-[#F3FBF7] dark:bg-[#103228] border border-[#CBECE0] dark:border-[#1D5242] rounded-xl focus:outline-none focus:border-[#059669] dark:text-white"
+                  className="w-full pl-9 pr-3 py-2.5 text-sm bg-[#FAF8F0] dark:bg-[#153326] border border-[#DFD8BA] dark:border-[#2D5D46] rounded-xl focus:outline-none focus:border-[#146B47] dark:text-white"
                 />
               </div>
             </div>
 
             {/* Password Field */}
             <div>
-              <label className="block text-xs font-semibold text-[#0A2E23] dark:text-emerald-100 mb-1.5">
+              <label className="block text-xs font-semibold text-[#11291D] dark:text-[#F7F4E8] mb-1.5">
                 {isBn ? 'পাসওয়ার্ড' : 'Password'}
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#547A6C] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-[#5E6D55] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
@@ -339,13 +327,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   required
                   minLength={6}
                   placeholder={mode === 'signup' ? 'Minimum 6 characters' : 'Enter password'}
-                  className="w-full pl-9 pr-10 py-2.5 text-sm bg-[#F3FBF7] dark:bg-[#103228] border border-[#CBECE0] dark:border-[#1D5242] rounded-xl focus:outline-none focus:border-[#059669] dark:text-white"
+                  className="w-full pl-9 pr-10 py-2.5 text-sm bg-[#FAF8F0] dark:bg-[#153326] border border-[#DFD8BA] dark:border-[#2D5D46] rounded-xl focus:outline-none focus:border-[#146B47] dark:text-white"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((p) => !p)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#547A6C] hover:text-[#0A2E23] dark:hover:text-white cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5E6D55] hover:text-[#11291D] dark:hover:text-white cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -356,15 +344,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             {mode === 'signup' && (
               <div className="space-y-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#0A2E23] dark:text-emerald-100 mb-1.5">
+                  <label className="block text-xs font-semibold text-[#11291D] dark:text-[#F7F4E8] mb-1.5">
                     {isBn ? 'জেলা' : 'District'}
                   </label>
                   <div className="relative">
-                    <MapPin className="w-4 h-4 text-[#059669] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <MapPin className="w-4 h-4 text-[#146B47] dark:text-[#F4C44E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <select
                       value={district}
                       onChange={(e) => setDistrict(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2.5 text-xs font-medium bg-[#F3FBF7] dark:bg-[#103228] border border-[#CBECE0] dark:border-[#1D5242] rounded-xl focus:outline-none focus:border-[#059669] dark:text-white"
+                      className="w-full pl-9 pr-3 py-2.5 text-xs font-medium bg-[#FAF8F0] dark:bg-[#153326] border border-[#DFD8BA] dark:border-[#2D5D46] rounded-xl focus:outline-none focus:border-[#146B47] dark:text-white"
                     >
                       {BD_DISTRICTS.map((d) => (
                         <option key={d} value={d}>
@@ -375,15 +363,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2.5 bg-[#ECFDF5] dark:bg-[#103228] border border-[#A7F3D0] dark:border-[#1D5242] rounded-xl p-3 text-xs text-[#0A2E23] dark:text-emerald-100">
-                  <ShieldCheck className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2.5 bg-[#FEF7DE] dark:bg-[#153326] border border-[#E7CF86] dark:border-[#2D5D46] rounded-xl p-3 text-xs text-[#11291D] dark:text-[#F7F4E8]">
+                  <ShieldCheck className="w-4 h-4 text-[#9A6704] dark:text-[#F4C44E] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold">
                       {isBn
                         ? 'অ্যাকাউন্টের ধরন: নাগরিক (আবেদনকারী)'
                         : 'Account Type: Citizen (Applicant)'}
                     </p>
-                    <p className="text-[11px] text-[#426357] dark:text-emerald-200/75 mt-0.5">
+                    <p className="text-[11px] text-[#3C5242] dark:text-[#D5E2D4]/80 mt-0.5">
                       {isBn
                         ? 'DLAO, প্যানেল আইনজীবী, মধ্যস্থতাকারী বা ইউডিসি ভূমিকা শুধুমাত্র অ্যাডমিনিস্ট্রেটর কর্তৃক বরাদ্দ করা হয়।'
                         : 'DLAO, Panel Lawyer, Mediator, Case Support, UDC, and Chairman roles are provisioned exclusively by an Administrator.'}
@@ -402,7 +390,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={loading || googleLoading}
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold text-white bg-[#146B47] hover:bg-[#0F5338] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -428,18 +416,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {/* Divider + Google Quick Sign In */}
           <div className="space-y-3">
             <div className="relative flex items-center">
-              <div className="grow border-t border-[#CBECE0] dark:border-[#164638]" />
-              <span className="shrink mx-3 text-[11px] uppercase tracking-wider text-[#547A6C] dark:text-emerald-200/60">
+              <div className="grow border-t border-[#DFD8BA] dark:border-[#224A38]" />
+              <span className="shrink mx-3 text-[11px] uppercase tracking-wider text-[#5E6D55] dark:text-[#D5E2D4]/65">
                 {isBn ? 'অথবা' : 'or'}
               </span>
-              <div className="grow border-t border-[#CBECE0] dark:border-[#164638]" />
+              <div className="grow border-t border-[#DFD8BA] dark:border-[#224A38]" />
             </div>
 
             <button
               type="button"
               onClick={handleGoogleSignIn}
               disabled={loading || googleLoading}
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-semibold text-[#0A2E23] dark:text-emerald-50 bg-[#F3FBF7] dark:bg-[#103228] hover:bg-[#E6F7F0] dark:hover:bg-[#164638] border border-[#CBECE0] dark:border-[#1D5242] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-semibold text-[#11291D] dark:text-[#F7F4E8] bg-[#FAF8F0] dark:bg-[#153326] hover:bg-[#F2EFE2] dark:hover:bg-[#1D4231] border border-[#DFD8BA] dark:border-[#2D5D46] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
             >
               {googleLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>{isBn ? 'গুগল দিয়ে সাইন ইন করুন' : 'Continue with Google'}</span>
@@ -447,10 +435,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
 
           {/* Dedicated Registration / Sign In Prompt Directly Below the Form */}
-          <div className="pt-3 border-t border-[#CBECE0] dark:border-[#164638] text-center">
+          <div className="pt-3 border-t border-[#DFD8BA] dark:border-[#224A38] text-center">
             {mode === 'signin' ? (
               <div className="space-y-2">
-                <p className="text-xs text-[#426357] dark:text-emerald-200/75">
+                <p className="text-xs text-[#3C5242] dark:text-[#D5E2D4]/80">
                   {isBn ? 'নতুন ব্যবহারকারী?' : "Don't have a JurisConnect account yet?"}
                 </p>
                 <button
@@ -459,14 +447,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     setMode('signup');
                     setErrorMsg('');
                   }}
-                  className="w-full py-2 px-4 text-xs font-semibold text-[#059669] dark:text-[#6EE7B7] bg-[#ECFDF5] dark:bg-[#103228] hover:bg-[#D1FAE5] dark:hover:bg-[#164638] border border-[#A7F3D0] dark:border-[#1D5242] rounded-xl transition-colors cursor-pointer"
+                  className="w-full py-2 px-4 text-xs font-semibold text-[#9A6704] dark:text-[#F4C44E] bg-[#FEF7DE] dark:bg-[#153326] hover:bg-[#F7E8B6] dark:hover:bg-[#1D4231] border border-[#E7CF86] dark:border-[#2D5D46] rounded-xl transition-colors cursor-pointer"
                 >
                   {isBn ? 'নাগরিক নিবন্ধন ফর্ম খুলুন' : 'Open Citizen Registration Form'}
                 </button>
               </div>
             ) : (
               <div className="space-y-2">
-                <p className="text-xs text-[#426357] dark:text-emerald-200/75">
+                <p className="text-xs text-[#3C5242] dark:text-[#D5E2D4]/80">
                   {isBn ? 'ইতিমধ্যেই অ্যাকাউন্ট আছে?' : 'Already registered with JurisConnect?'}
                 </p>
                 <button
@@ -475,7 +463,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     setMode('signin');
                     setErrorMsg('');
                   }}
-                  className="text-xs font-semibold text-[#059669] dark:text-[#6EE7B7] hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-[#146B47] dark:text-[#F4C44E] hover:underline cursor-pointer"
                 >
                   {isBn ? 'সাইন ইন ফর্মে ফিরে যান' : 'Back to Sign In Form'}
                 </button>
