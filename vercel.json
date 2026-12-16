@@ -4,12 +4,20 @@
   "outputDirectory": "dist",
   "framework": "vite",
   "functions": {
-    "api/[...path].ts": {
+    "api/index.ts": {
       "maxDuration": 60,
       "includeFiles": "firebase-applet-config.json"
     }
   },
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index?__vercel_path=$1"
+    },
+    {
+      "source": "/api",
+      "destination": "/api/index"
+    },
     {
       "source": "/((?!api/|assets/|src/|logos/).*)",
       "destination": "/index.html"
