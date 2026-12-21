@@ -1033,7 +1033,16 @@ export function createApiApp(deps: ApiAppDependencies = {}): Express {
   app.use((req, _res, next) => {
     const reqWithFlag = req as { body?: unknown; _body?: boolean };
     if (reqWithFlag.body !== undefined && !reqWithFlag._body) {
-      reqWithFlag._body = true;
+      if (typeof reqWithFlag.body === 'string' && reqWithFlag.body.trim().startsWith('{')) {
+        try {
+          reqWithFlag.body = JSON.parse(reqWithFlag.body);
+          reqWithFlag._body = true;
+        } catch {
+          // Leave _body false so express.json can handle/reject malformed payloads cleanly
+        }
+      } else if (typeof reqWithFlag.body === 'object' && reqWithFlag.body !== null) {
+        reqWithFlag._body = true;
+      }
     }
     next();
   });

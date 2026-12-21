@@ -1,21 +1,31 @@
 import dotenv from 'dotenv';
 import fs from 'fs';
 import path from 'path';
-import { createRequire } from 'node:module';
 
 dotenv.config();
 
-const require = createRequire(import.meta.url);
+function resolveFirebaseConfigFilePath(): string | null {
+  const candidates: string[] = [path.resolve(process.cwd(), 'firebase-applet-config.json')];
+  try {
+    if (typeof import.meta !== 'undefined' && typeof import.meta.url === 'string' && import.meta.url) {
+      const relativeUrl = new URL('../firebase-applet-config.json', import.meta.url);
+      candidates.push(relativeUrl.pathname);
+    }
+  } catch {
+    // Ignore when import.meta.url is unavailable in bundled CJS runtimes
+  }
+  for (const p of candidates) {
+    try {
+      if (p && fs.existsSync(p)) return p;
+    } catch {
+      // Ignore inaccessible path
+    }
+  }
+  return null;
+}
 
 function hasBundledFirebaseConfig(): boolean {
-  const configPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
-  if (fs.existsSync(configPath)) return true;
-  try {
-    const loaded = require('../firebase-applet-config.json') as { projectId?: string };
-    return Boolean(loaded?.projectId);
-  } catch {
-    return false;
-  }
+  return resolveFirebaseConfigFilePath() !== null;
 }
 
 export function validateEnvironment() {

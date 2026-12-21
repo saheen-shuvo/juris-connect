@@ -3,33 +3,35 @@ import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import fs from 'fs';
 import path from 'path';
-import { createRequire } from 'node:module';
 
 export { FieldValue };
-
-const require = createRequire(import.meta.url);
 
 let adminApp: ReturnType<typeof initializeApp> | null = null;
 let adminDbInstance: ReturnType<typeof getFirestore> | null = null;
 let adminAuthInstance: ReturnType<typeof getAuth> | null = null;
 
 function resolveAdminConfig() {
-  const configPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
   let fileConfig: { projectId?: string; firestoreDatabaseId?: string } = {};
+  const candidates: string[] = [path.resolve(process.cwd(), 'firebase-applet-config.json')];
+  try {
+    if (typeof import.meta !== 'undefined' && typeof import.meta.url === 'string' && import.meta.url) {
+      candidates.push(new URL('../firebase-applet-config.json', import.meta.url).pathname);
+    }
+  } catch {
+    // Ignore when import.meta.url is unavailable
+  }
 
-  if (fs.existsSync(configPath)) {
-    fileConfig = JSON.parse(fs.readFileSync(configPath, 'utf8')) as {
-      projectId?: string;
-      firestoreDatabaseId?: string;
-    };
-  } else {
+  for (const configPath of candidates) {
     try {
-      fileConfig = require('../firebase-applet-config.json') as {
-        projectId?: string;
-        firestoreDatabaseId?: string;
-      };
+      if (configPath && fs.existsSync(configPath)) {
+        fileConfig = JSON.parse(fs.readFileSync(configPath, 'utf8')) as {
+          projectId?: string;
+          firestoreDatabaseId?: string;
+        };
+        break;
+      }
     } catch {
-      // Fallback to env vars
+      // Try next candidate or fall back to env vars
     }
   }
 

@@ -1,9 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { createRequire } from 'node:module';
 import type { Request } from 'express';
-
-const require = createRequire(import.meta.url);
 
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'saheenshuvo182@gmail.com';
 
@@ -43,23 +40,23 @@ export function getPublicFirebaseConfig(): PublicFirebaseConfig {
   if (cachedConfig) return cachedConfig;
 
   let fileConfig: Partial<PublicFirebaseConfig> = {};
+  const candidates: string[] = [path.resolve(process.cwd(), 'firebase-applet-config.json')];
   try {
-    const urlPath = new URL('../firebase-applet-config.json', import.meta.url);
-    if (fs.existsSync(urlPath)) {
-      fileConfig = JSON.parse(fs.readFileSync(urlPath, 'utf8')) as Partial<PublicFirebaseConfig>;
-    } else {
-      const cwdPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
-      if (fs.existsSync(cwdPath)) {
-        fileConfig = JSON.parse(fs.readFileSync(cwdPath, 'utf8')) as Partial<PublicFirebaseConfig>;
-      } else {
-        fileConfig = require('../firebase-applet-config.json') as Partial<PublicFirebaseConfig>;
-      }
+    if (typeof import.meta !== 'undefined' && typeof import.meta.url === 'string' && import.meta.url) {
+      candidates.push(new URL('../firebase-applet-config.json', import.meta.url).pathname);
     }
   } catch {
+    // Ignore when import.meta.url is unavailable
+  }
+
+  for (const candidate of candidates) {
     try {
-      fileConfig = require('../firebase-applet-config.json') as Partial<PublicFirebaseConfig>;
+      if (candidate && fs.existsSync(candidate)) {
+        fileConfig = JSON.parse(fs.readFileSync(candidate, 'utf8')) as Partial<PublicFirebaseConfig>;
+        break;
+      }
     } catch {
-      // Fallback to environment variables if local JSON file is unavailable
+      // Try next candidate or fall back to environment variables
     }
   }
 
