@@ -1,6 +1,5 @@
-import fs from 'fs';
-import path from 'path';
 import type { Request } from 'express';
+import appletConfig from '../firebase-applet-config.json' with { type: 'json' };
 
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'saheenshuvo182@gmail.com';
 
@@ -39,26 +38,7 @@ let cachedConfig: PublicFirebaseConfig | null = null;
 export function getPublicFirebaseConfig(): PublicFirebaseConfig {
   if (cachedConfig) return cachedConfig;
 
-  let fileConfig: Partial<PublicFirebaseConfig> = {};
-  const candidates: string[] = [path.resolve(process.cwd(), 'firebase-applet-config.json')];
-  try {
-    if (typeof import.meta !== 'undefined' && typeof import.meta.url === 'string' && import.meta.url) {
-      candidates.push(new URL('../firebase-applet-config.json', import.meta.url).pathname);
-    }
-  } catch {
-    // Ignore when import.meta.url is unavailable
-  }
-
-  for (const candidate of candidates) {
-    try {
-      if (candidate && fs.existsSync(candidate)) {
-        fileConfig = JSON.parse(fs.readFileSync(candidate, 'utf8')) as Partial<PublicFirebaseConfig>;
-        break;
-      }
-    } catch {
-      // Try next candidate or fall back to environment variables
-    }
-  }
+  const fileConfig: Partial<PublicFirebaseConfig> = appletConfig || {};
 
   cachedConfig = {
     apiKey: process.env.VITE_FIREBASE_API_KEY || fileConfig.apiKey || '',

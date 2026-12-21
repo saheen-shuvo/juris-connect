@@ -1,31 +1,10 @@
 import dotenv from 'dotenv';
-import fs from 'fs';
-import path from 'path';
+import appletConfig from '../firebase-applet-config.json' with { type: 'json' };
 
 dotenv.config();
 
-function resolveFirebaseConfigFilePath(): string | null {
-  const candidates: string[] = [path.resolve(process.cwd(), 'firebase-applet-config.json')];
-  try {
-    if (typeof import.meta !== 'undefined' && typeof import.meta.url === 'string' && import.meta.url) {
-      const relativeUrl = new URL('../firebase-applet-config.json', import.meta.url);
-      candidates.push(relativeUrl.pathname);
-    }
-  } catch {
-    // Ignore when import.meta.url is unavailable in bundled CJS runtimes
-  }
-  for (const p of candidates) {
-    try {
-      if (p && fs.existsSync(p)) return p;
-    } catch {
-      // Ignore inaccessible path
-    }
-  }
-  return null;
-}
-
 function hasBundledFirebaseConfig(): boolean {
-  return resolveFirebaseConfigFilePath() !== null;
+  return Boolean(appletConfig && typeof appletConfig.projectId === 'string' && appletConfig.projectId.trim());
 }
 
 export function validateEnvironment() {

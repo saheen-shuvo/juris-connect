@@ -2,7 +2,7 @@ import { initializeApp, getApps, getApp, cert, applicationDefault } from 'fireba
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import fs from 'fs';
-import path from 'path';
+import appletConfig from '../firebase-applet-config.json' with { type: 'json' };
 
 export { FieldValue };
 
@@ -11,29 +11,7 @@ let adminDbInstance: ReturnType<typeof getFirestore> | null = null;
 let adminAuthInstance: ReturnType<typeof getAuth> | null = null;
 
 function resolveAdminConfig() {
-  let fileConfig: { projectId?: string; firestoreDatabaseId?: string } = {};
-  const candidates: string[] = [path.resolve(process.cwd(), 'firebase-applet-config.json')];
-  try {
-    if (typeof import.meta !== 'undefined' && typeof import.meta.url === 'string' && import.meta.url) {
-      candidates.push(new URL('../firebase-applet-config.json', import.meta.url).pathname);
-    }
-  } catch {
-    // Ignore when import.meta.url is unavailable
-  }
-
-  for (const configPath of candidates) {
-    try {
-      if (configPath && fs.existsSync(configPath)) {
-        fileConfig = JSON.parse(fs.readFileSync(configPath, 'utf8')) as {
-          projectId?: string;
-          firestoreDatabaseId?: string;
-        };
-        break;
-      }
-    } catch {
-      // Try next candidate or fall back to env vars
-    }
-  }
+  const fileConfig: { projectId?: string; firestoreDatabaseId?: string } = appletConfig || {};
 
   const projectId = (process.env.VITE_FIREBASE_PROJECT_ID || fileConfig.projectId || '').trim();
   const databaseId = (
