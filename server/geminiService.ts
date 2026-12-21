@@ -318,7 +318,7 @@ export function classifyGeminiError(
     };
   }
 
-  // 2. Auth / API key / permission errors -> Non-recoverable (503 safe client error), NEVER fall back
+  // 2. Auth / API key / billing / permission errors -> Non-recoverable (503 safe client error), NEVER fall back
   if (
     status === 401 ||
     status === 403 ||
@@ -326,8 +326,22 @@ export function classifyGeminiError(
     lowerMsg.includes('permission_denied') ||
     lowerMsg.includes('api_key_invalid') ||
     lowerMsg.includes('api key not valid') ||
-    lowerMsg.includes('invalid api key')
+    lowerMsg.includes('invalid api key') ||
+    lowerMsg.includes('api key expired') ||
+    lowerMsg.includes('api_key_expired') ||
+    lowerMsg.includes('api_key_service_blocked') ||
+    lowerMsg.includes('api_key_http_referrer_blocked') ||
+    lowerMsg.includes('api_key_ip_address_blocked') ||
+    lowerMsg.includes('api_key_android_app_blocked') ||
+    lowerMsg.includes('api_key_ios_app_blocked') ||
+    lowerMsg.includes('consumer_invalid') ||
+    lowerMsg.includes('billing')
   ) {
+    const isExpiredOrRestricted =
+      lowerMsg.includes('expired') ||
+      lowerMsg.includes('blocked') ||
+      lowerMsg.includes('referrer') ||
+      lowerMsg.includes('billing');
     return {
       recoverable: false,
       immediateFallback: false,
@@ -338,7 +352,49 @@ export function classifyGeminiError(
       retryable: false,
       category: 'auth_or_config',
       delayMs: 0,
-      safeMessage: 'AI assistance is temporarily unavailable due to a service configuration issue.',
+      safeMessage: isExpiredOrRestricted
+        ? 'AI assistance is temporarily unavailable because the server API key is expired, restricted, or lacks billing access.'
+        : 'AI assistance is temporarily unavailable due to a service configuration issue.',
+    };
+  }
+
+  // 2b. Region / location precondition errors -> Non-recoverable (503 clear message)
+  if (lowerMsg.includes('user location is not supported')) {
+    return {
+      recoverable: false,
+      immediateFallback: false,
+      allowBoundedRetry: false,
+      httpStatus: status,
+      statusCode: 503,
+      code: 'AI_REGION_UNSUPPORTED',
+      retryable: false,
+      category: 'auth_or_config',
+      delayMs: 0,
+      safeMessage: 'AI assistance is unavailable from the current deployment region.',
+    };
+  }
+
+  // 2c. Model-specific 400 incompatibilities (e.g. thinkingConfig/thinkingLevel or unsupported tier feature) -> Fallback to next tier
+  if (
+    (status === 400 || lowerMsg.includes('invalid_argument')) &&
+    (lowerMsg.includes('thinking') ||
+      lowerMsg.includes('unknown name') ||
+      lowerMsg.includes('not supported') ||
+      lowerMsg.includes('unsupported') ||
+      lowerMsg.includes('is not available') ||
+      lowerMsg.includes('not enabled for'))
+  ) {
+    return {
+      recoverable: true,
+      immediateFallback: true,
+      allowBoundedRetry: false,
+      httpStatus: 400,
+      statusCode: 503,
+      code: 'AI_MODEL_INCOMPATIBLE',
+      retryable: true,
+      category: 'model_not_found',
+      delayMs: 0,
+      safeMessage: 'AI assistance is temporarily unavailable. Your form details are preserved; please try again shortly.',
     };
   }
 
@@ -348,6 +404,16 @@ export function classifyGeminiError(
     lowerMsg.includes('invalid_argument') ||
     lowerMsg.includes('failed_precondition')
   ) {
+    let scrubbedDetail = '';
+    try {
+      const parsed = rawMsg.trim().startsWith('{')
+        ? (JSON.parse(rawMsg) as { error?: { message?: string } })
+        : null;
+      const inner = typeof parsed?.error?.message === 'string' ? parsed.error.message : rawMsg;
+      scrubbedDetail = scrubSensitiveAiInternals(inner).replace(/\s+/g, ' ').slice(0, 140);
+    } catch {
+      scrubbedDetail = scrubSensitiveAiInternals(rawMsg).replace(/\s+/g, ' ').slice(0, 140);
+    }
     return {
       recoverable: false,
       immediateFallback: false,
@@ -358,7 +424,9 @@ export function classifyGeminiError(
       retryable: false,
       category: 'bad_request',
       delayMs: 0,
-      safeMessage: 'The submitted intake payload could not be processed. Please review the input fields and try again.',
+      safeMessage: scrubbedDetail
+        ? `The submitted intake payload could not be processed (${scrubbedDetail}). Please review the input fields and try again.`
+        : 'The submitted intake payload could not be processed. Please review the input fields and try again.',
     };
   }
 
@@ -651,8 +719,10 @@ export async function generateWithFallback(
         const classification = classifyGeminiError(err, maxRetryAfterMs);
         lastClassification = classification;
 
+        const rawErrMsg = err instanceof Error ? err.message : String(err || '');
+        const safeErrReason = scrubSensitiveAiInternals(rawErrMsg).replace(/\s+/g, ' ').slice(0, 220);
         logger(
-          `[GeminiFallback] endpoint=${endpoint} tier=${tier.tier} model=${tier.model} attempt=${attemptsUsed} status=${classification.httpStatus ?? 'none'} category=${classification.category} recoverable=${classification.recoverable}`
+          `[GeminiFallback] endpoint=${endpoint} tier=${tier.tier} model=${tier.model} attempt=${attemptsUsed} status=${classification.httpStatus ?? 'none'} category=${classification.category} recoverable=${classification.recoverable} reason=${safeErrReason}`
         );
 
         if (!classification.recoverable) {
