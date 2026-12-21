@@ -1,14 +1,12 @@
-import { initializeApp, getApps, getApp, cert, applicationDefault } from 'firebase-admin/app';
-import { getFirestore, FieldValue } from 'firebase-admin/firestore';
-import { getAuth } from 'firebase-admin/auth';
+import type { App } from 'firebase-admin/app';
+import type { Firestore, FieldValue as AdminFieldValue } from 'firebase-admin/firestore';
+import type { Auth } from 'firebase-admin/auth';
 import fs from 'fs';
 import appletConfig from '../firebase-applet-config.json' with { type: 'json' };
 
-export { FieldValue };
-
-let adminApp: ReturnType<typeof initializeApp> | null = null;
-let adminDbInstance: ReturnType<typeof getFirestore> | null = null;
-let adminAuthInstance: ReturnType<typeof getAuth> | null = null;
+let adminApp: App | null = null;
+let adminDbInstance: Firestore | null = null;
+let adminAuthInstance: Auth | null = null;
 
 function resolveAdminConfig() {
   const fileConfig: { projectId?: string; firestoreDatabaseId?: string } = appletConfig || {};
@@ -27,9 +25,12 @@ function resolveAdminConfig() {
   return { projectId, databaseId };
 }
 
-export function getAdminApp() {
+export async function getAdminAppAsync(): Promise<App> {
   if (adminApp) return adminApp;
 
+  const { initializeApp, getApps, getApp, cert, applicationDefault } = await import(
+    'firebase-admin/app'
+  );
   const { projectId } = resolveAdminConfig();
   const existingApps = getApps();
   if (existingApps.length > 0) {
@@ -73,10 +74,13 @@ export function getAdminApp() {
   return adminApp;
 }
 
-export function getAdminFirestore() {
+export async function getAdminFirestoreAsync(): Promise<Firestore> {
   if (adminDbInstance) return adminDbInstance;
   const { databaseId } = resolveAdminConfig();
-  const app = getAdminApp();
+  const [app, { getFirestore }] = await Promise.all([
+    getAdminAppAsync(),
+    import('firebase-admin/firestore'),
+  ]);
 
   adminDbInstance =
     databaseId && databaseId !== '(default)'
@@ -86,8 +90,20 @@ export function getAdminFirestore() {
   return adminDbInstance;
 }
 
-export function getAdminAuth() {
+export async function getAdminAuthAsync(): Promise<Auth> {
   if (adminAuthInstance) return adminAuthInstance;
-  adminAuthInstance = getAuth(getAdminApp());
+  const [app, { getAuth }] = await Promise.all([
+    getAdminAppAsync(),
+    import('firebase-admin/auth'),
+  ]);
+  adminAuthInstance = getAuth(app);
   return adminAuthInstance;
 }
+
+export async function getFieldValueAsync(): Promise<typeof AdminFieldValue> {
+  const { FieldValue } = await import('firebase-admin/firestore');
+  return FieldValue;
+}
+
+// Type-only compatibility exports for test harnesses
+export type { Firestore as AdminFirestore, Auth as AdminAuth };

@@ -811,8 +811,8 @@ async function testStaffRosterAndDeleteUserEndpoints() {
         idToken: 'mock-id-token',
       };
     },
-    getAdminFirestoreFn: () => mockDb as unknown as ReturnType<typeof import('./server/firebaseAdmin.ts').getAdminFirestore>,
-    getAdminAuthFn: () => mockAuth as unknown as ReturnType<typeof import('./server/firebaseAdmin.ts').getAdminAuth>,
+    getAdminFirestoreFn: () => mockDb as unknown as import('./server/firebaseAdmin.js').AdminFirestore,
+    getAdminAuthFn: () => mockAuth as unknown as import('./server/firebaseAdmin.js').AdminAuth,
   });
 
   const server = app.listen(0);

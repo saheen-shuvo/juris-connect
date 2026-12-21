@@ -1,7 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import express, { type Express } from 'express';
 import { Type } from '@google/genai';
-import { getAdminAuth, getAdminFirestore, FieldValue } from './firebaseAdmin.js';
+import {
+  getAdminAuthAsync,
+  getAdminFirestoreAsync,
+  getFieldValueAsync,
+  type AdminAuth,
+  type AdminFirestore,
+} from './firebaseAdmin.js';
 import { validateEnvironment } from './envValidation.js';
 import {
   BD_LEGAL_CORPUS,
@@ -86,8 +92,8 @@ export interface ApiAppDependencies {
     status?: number;
     errBody?: string;
   }>;
-  getAdminFirestoreFn?: () => ReturnType<typeof getAdminFirestore>;
-  getAdminAuthFn?: () => ReturnType<typeof getAdminAuth>;
+  getAdminFirestoreFn?: () => AdminFirestore | Promise<AdminFirestore>;
+  getAdminAuthFn?: () => AdminAuth | Promise<AdminAuth>;
 }
 
 
@@ -1025,8 +1031,8 @@ export function createApiApp(deps: ApiAppDependencies = {}): Express {
   const verifyUser = deps.verifyUser ?? verifyFirebaseUserRequest;
   const verifyOfficer = deps.verifyOfficer ?? verifyFirebaseOfficerRequest;
   const rateLimiter = deps.rateLimiter ?? defaultAiRateLimiter;
-  const resolveAdminFirestore = deps.getAdminFirestoreFn ?? getAdminFirestore;
-  const resolveAdminAuth = deps.getAdminAuthFn ?? getAdminAuth;
+  const resolveAdminFirestore = deps.getAdminFirestoreFn ?? getAdminFirestoreAsync;
+  const resolveAdminAuth = deps.getAdminAuthFn ?? getAdminAuthAsync;
   const app = express();
 
   // Vercel Serverless Node runtime may pre-parse JSON request bodies before invoking Express.
@@ -2541,8 +2547,8 @@ Provide summary and missingInfo in ${targetLang}.`,
         return res.status(400).json({ error: 'Administrators cannot delete their own active account.' });
       }
 
-      const db = resolveAdminFirestore();
-      const auth = resolveAdminAuth();
+      const db = await resolveAdminFirestore();
+      const auth = await resolveAdminAuth();
 
       const userRef = db.collection('users').doc(targetUid);
       const privateRef = userRef.collection('private').doc('info');
@@ -2660,7 +2666,7 @@ Provide summary and missingInfo in ${targetLang}.`,
           targetType: 'user',
           targetId: targetUid,
           details: `Deleted user account ${targetUid} (Email: ${targetEmail || 'unknown'}, Role: ${targetRole}). AuthDeleted: ${authDeleted}, FirestoreDeleted: ${firestoreDeleted}`,
-          createdAt: FieldValue.serverTimestamp(),
+          createdAt: (await getFieldValueAsync()).serverTimestamp(),
         });
       } catch {
         // Non-fatal
@@ -3243,8 +3249,8 @@ Provide summary and missingInfo in ${targetLang}.`,
       return await deps.fetchUserDirectory();
     }
     try {
-      const db = resolveAdminFirestore();
-      const auth = resolveAdminAuth();
+      const db = await resolveAdminFirestore();
+      const auth = await resolveAdminAuth();
 
       const usersSnap = await db.collection('users').get();
       const profileMap = new Map<string, {
