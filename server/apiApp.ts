@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import express, { type Express } from 'express';
 import { Type } from '@google/genai';
-import { getAdminAuth, getAdminFirestore, FieldValue } from './firebaseAdmin.ts';
-import { validateEnvironment } from './envValidation.ts';
+import { getAdminAuth, getAdminFirestore, FieldValue } from './firebaseAdmin.js';
+import { validateEnvironment } from './envValidation.js';
 import {
   BD_LEGAL_CORPUS,
   LEGAL_CORPUS_KNOWN_GAPS,
   retrieveLegalSources,
-} from './bdLegalCorpus.ts';
+} from './bdLegalCorpus.js';
 import {
   ALL_AUTHENTICATED_ROLES,
   EVAL_AUTHORIZED_ROLES,
@@ -18,7 +18,7 @@ import {
   getPublicFirebaseConfig,
   verifyFirebaseOfficerRequest,
   verifyFirebaseUserRequest,
-} from './firebaseAuth.ts';
+} from './firebaseAuth.js';
 import {
   MAX_STORAGE_UPLOAD_BYTES,
   isAllowedStorageMimeType,
@@ -26,7 +26,7 @@ import {
   resolveAllowedStorageMimeType,
   sanitizeStorageFileName,
   verifyBufferMagicBytes,
-} from '../src/lib/storageValidation.ts';
+} from '../src/lib/storageValidation.js';
 import {
   acquireEvalConcurrencyLock,
   defaultAiRateLimiter,
@@ -37,30 +37,30 @@ import {
   validateLanguageField,
   validateOptionalStringField,
   type SlidingWindowRateLimiter,
-} from './rateLimit.ts';
+} from './rateLimit.js';
 import {
   COMPETITION_DEMO_SCENARIOS,
   EVAL_TEST_CASES,
   VOICEBRIDGE_EVAL_PROTOCOL,
-} from './evalCases.ts';
+} from './evalCases.js';
 import {
   buildSilentWavBase64,
   evaluateCaseOutcome,
   verifyCitationsInResponse,
-} from './evalRunner.ts';
+} from './evalRunner.js';
 import {
   BD_DISTRICTS,
   CASE_CATEGORIES,
   type EvalCaseResult,
   type LegalCitation,
-} from '../src/types/legalbd.ts';
+} from '../src/types/legalbd.js';
 import {
   extractSafeClientAiError,
   generateWithFallback,
   getGeminiClient,
   validateGeminiServerConfig,
   type GeminiClientLike,
-} from './geminiService.ts';
+} from './geminiService.js';
 import {
   parseStrictJsonObject,
   validateDocumentOcrResponse,
@@ -70,7 +70,7 @@ import {
   validateTextAiAnswer,
   validateTriageResponse,
   validateVoiceIntakeResponse,
-} from '../src/lib/aiValidation.ts';
+} from '../src/lib/aiValidation.js';
 
 export interface ApiAppDependencies {
   getAiClient?: () => GeminiClientLike;

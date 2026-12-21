@@ -2,7 +2,7 @@ import type {
   CompetitionDemoScenario,
   EvalCaseSpec,
   VoiceBridgeProtocolRow,
-} from '../src/types/legalbd.ts';
+} from '../src/types/legalbd.js';
 
 export const EVAL_TEST_CASES: EvalCaseSpec[] = [
   // A. Family and Maintenance

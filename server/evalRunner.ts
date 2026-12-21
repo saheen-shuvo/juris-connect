@@ -1,9 +1,9 @@
-import type { LegalKnowledgeEntry } from './bdLegalCorpus.ts';
+import type { LegalKnowledgeEntry } from './bdLegalCorpus.js';
 import type {
   CitationAuditResult,
   EvalCaseResult,
   EvalCaseSpec,
-} from '../src/types/legalbd.ts';
+} from '../src/types/legalbd.js';
 
 export function buildSilentWavBase64(seconds = 1, sampleRate = 16000): string {
   const numSamples = seconds * sampleRate;

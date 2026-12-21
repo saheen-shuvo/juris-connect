@@ -1,34 +1,44 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createApiApp } from '../server/apiApp.ts';
+import type { Express } from 'express';
 
 export const maxDuration = 60;
 export const config = {
   maxDuration: 60,
 };
 
-let cachedApp: ReturnType<typeof createApiApp> | null = null;
+let cachedApp: Express | null = null;
+let cachedAppPromise: Promise<Express> | null = null;
 
-function getApp() {
-  if (!cachedApp) {
-    cachedApp = createApiApp();
+async function getApp(): Promise<Express> {
+  if (cachedApp) return cachedApp;
+  if (!cachedAppPromise) {
+    cachedAppPromise = (async () => {
+      const { createApiApp } = await import('../server/apiApp.js');
+      const app = createApiApp();
+      cachedApp = app;
+      return app;
+    })().catch((err) => {
+      cachedAppPromise = null;
+      throw err;
+    });
   }
-  return cachedApp;
+  return cachedAppPromise;
 }
 
-function sendJsonError(res: ServerResponse, status: number, message: string) {
+function sendJsonError(res: ServerResponse, status: number, message: string, code = 'SERVER_ERROR') {
   if (res.headersSent) return;
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.end(
     JSON.stringify({
       error: message,
-      code: 'SERVER_ERROR',
-      retryable: true,
+      code,
+      retryable: status >= 500,
     })
   );
 }
 
-export default function handler(req: IncomingMessage, res: ServerResponse) {
+export default async function handler(req: IncomingMessage, res: ServerResponse) {
   try {
     if (req.url) {
       const parsed = new URL(req.url, 'http://localhost');
@@ -72,14 +82,30 @@ export default function handler(req: IncomingMessage, res: ServerResponse) {
       }
     }
 
-    const app = getApp();
-    return app(req as Parameters<typeof app>[0], res as Parameters<typeof app>[1]);
+    const app = await getApp();
+    return await new Promise<void>((resolve) => {
+      res.once('finish', resolve);
+      res.once('close', resolve);
+      app(
+        req as Parameters<Express>[0],
+        res as Parameters<Express>[1],
+        (err?: unknown) => {
+          if (err) {
+            console.error('[VercelApiHandler] Express next(err):', err);
+            const msg = err instanceof Error && err.message ? err.message : 'Server error.';
+            sendJsonError(res, 500, msg, 'EXPRESS_ERROR');
+          }
+          resolve();
+        }
+      );
+    });
   } catch (err) {
     console.error('[VercelApiHandler] Unhandled error:', err);
+    const errObj = err as { code?: string; message?: string };
     const msg =
-      err instanceof Error && err.message
-        ? err.message
+      errObj && typeof errObj.message === 'string' && errObj.message
+        ? errObj.message
         : 'Serverless API initialization failed.';
-    sendJsonError(res, 500, msg);
+    sendJsonError(res, 500, msg, errObj?.code || 'API_INIT_ERROR');
   }
 }

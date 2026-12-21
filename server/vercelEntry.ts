@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createApiApp } from './apiApp.ts';
+import { createApiApp } from './apiApp.js';
 
 export const maxDuration = 60;
 export const config = {

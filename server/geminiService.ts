@@ -1,5 +1,5 @@
 import { GoogleGenAI, ThinkingLevel, type GenerateContentParameters } from '@google/genai';
-import { AiResponseValidationError } from '../src/lib/aiValidation.ts';
+import { AiResponseValidationError } from '../src/lib/aiValidation.js';
 
 export const GEMINI_MODEL_CASCADE_DEFAULTS = [
   'gemini-4-hydrogen',
