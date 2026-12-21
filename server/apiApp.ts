@@ -3593,5 +3593,13 @@ Provide summary and missingInfo in ${targetLang}.`,
     }
   });
 
+  app.use('/api', (req, res) => {
+    return res.status(404).json({
+      error: `API endpoint not found: ${req.method} ${req.originalUrl || req.url}`,
+      code: 'API_ROUTE_NOT_FOUND',
+      retryable: false,
+    });
+  });
+
   return app;
 }

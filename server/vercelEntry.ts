@@ -36,9 +36,22 @@ export default function handler(req: IncomingMessage, res: ServerResponse) {
       if (vercelPath !== null) {
         parsed.searchParams.delete('__vercel_path');
         const cleanSubPath = vercelPath.replace(/^\/+/, '');
-        if (parsed.pathname === '/api/index' || parsed.pathname === '/api/index.js' || parsed.pathname === '/api') {
+        if (
+          parsed.pathname === '/api/index' ||
+          parsed.pathname === '/api/index.js' ||
+          parsed.pathname === '/api' ||
+          parsed.pathname === '/index' ||
+          parsed.pathname === '/index.js' ||
+          parsed.pathname === '/'
+        ) {
           parsed.pathname = cleanSubPath ? `/api/${cleanSubPath}` : '/api';
         }
+        const qs = parsed.searchParams.toString();
+        const rebuilt = qs ? `${parsed.pathname}?${qs}` : parsed.pathname;
+        req.url = rebuilt;
+        (req as IncomingMessage & { originalUrl?: string }).originalUrl = rebuilt;
+      } else if (parsed.pathname === '/index' || parsed.pathname === '/index.js' || parsed.pathname === '/') {
+        parsed.pathname = '/api';
         const qs = parsed.searchParams.toString();
         const rebuilt = qs ? `${parsed.pathname}?${qs}` : parsed.pathname;
         req.url = rebuilt;
