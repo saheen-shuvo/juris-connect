@@ -7,7 +7,7 @@ export const GEMINI_MODEL_CASCADE_DEFAULTS = [
   'gemini-2.5-flash',
 ] as const;
 
-export const DEFAULT_TOTAL_DEADLINE_MS = 26_000;
+export const DEFAULT_TOTAL_DEADLINE_MS = 35_000;
 export const MAX_RETRY_AFTER_MS = 3_000;
 export const MAX_TOTAL_ATTEMPTS = 4;
 
@@ -114,19 +114,19 @@ export function validateGeminiServerConfig(
       tier: 'primary',
       envKey: 'GEMINI_PRIMARY_MODEL',
       defaultModel: GEMINI_MODEL_CASCADE_DEFAULTS[0],
-      timeoutMs: 3_000,
+      timeoutMs: 12_000,
     },
     {
       tier: 'secondary',
       envKey: 'GEMINI_SECONDARY_MODEL',
       defaultModel: GEMINI_MODEL_CASCADE_DEFAULTS[1],
-      timeoutMs: 10_000,
+      timeoutMs: 15_000,
     },
     {
       tier: 'tertiary',
       envKey: 'GEMINI_TERTIARY_MODEL',
       defaultModel: GEMINI_MODEL_CASCADE_DEFAULTS[2],
-      timeoutMs: 12_000,
+      timeoutMs: 18_000,
     },
   ];
 
@@ -665,7 +665,7 @@ export async function generateWithFallback(
         );
       }
 
-      const effectiveTimeoutMs = Math.max(500, Math.min(tier.timeoutMs, remainingMs));
+      const effectiveTimeoutMs = Math.max(10_000, Math.min(tier.timeoutMs, remainingMs));
       const tierConfig = buildTierRequestConfig(
         request.config,
         tier,
