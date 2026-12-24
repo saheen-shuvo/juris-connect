@@ -3244,133 +3244,98 @@ Provide summary and missingInfo in ${targetLang}.`,
     }
   });
 
-  const fetchAllFirestoreUserDocs = async (idToken: string, projectId: string, dbId: string) => {
+  const fetchAllFirestoreUserDocs = async (_idToken: string, projectId: string, dbId: string) => {
     if (deps.fetchUserDirectory) {
       return await deps.fetchUserDirectory();
     }
-    if (deps.getAdminFirestoreFn) {
-      try {
-        const db = await resolveAdminFirestore();
-        const auth = deps.getAdminAuthFn ? await resolveAdminAuth() : null;
-        const usersSnap = await db.collection('users').get();
-        const profileMap = new Map<string, {
-          uid: string;
-          displayName: string;
-          role: string;
-          district: string;
-          specialization?: string;
-          barCouncilId?: string;
-          email?: string;
-        }>();
+    try {
+      const db = await resolveAdminFirestore();
+      const auth = await resolveAdminAuth();
 
-        for (const docSnap of usersSnap.docs) {
-          const data = docSnap.data();
-          const uid = (data.uid || docSnap.id).trim();
-          if (!uid) continue;
-          profileMap.set(uid, {
-            uid,
-            displayName: (data.displayName || 'JurisConnect User').trim(),
-            role: (data.role || 'citizen').trim(),
-            district: (data.district || 'Dhaka').trim(),
-            specialization: data.specialization || undefined,
-            barCouncilId: data.barCouncilId || undefined,
-            email: data.email || undefined,
-          });
-        }
+      const usersSnap = await db.collection('users').get();
+      const profileMap = new Map<string, {
+        uid: string;
+        displayName: string;
+        role: string;
+        district: string;
+        specialization?: string;
+        barCouncilId?: string;
+        email?: string;
+      }>();
 
-        if (auth && typeof auth.listUsers === 'function') {
+      for (const docSnap of usersSnap.docs) {
+        const data = docSnap.data();
+        const uid = (data.uid || docSnap.id).trim();
+        if (!uid) continue;
+        profileMap.set(uid, {
+          uid,
+          displayName: (data.displayName || 'JurisConnect User').trim(),
+          role: (data.role || 'citizen').trim(),
+          district: (data.district || 'Dhaka').trim(),
+          specialization: data.specialization || undefined,
+          barCouncilId: data.barCouncilId || undefined,
+          email: data.email || undefined,
+        });
+      }
+
+      if (auth && typeof auth.listUsers === 'function') {
+        try {
+          const listUsersResult = await auth.listUsers(1000);
+          for (const userRecord of listUsersResult.users) {
+            const uid = userRecord.uid;
+            const email = userRecord.email;
+            if (email) {
+              const existing = profileMap.get(uid);
+              if (existing) {
+                existing.email = email;
+              } else {
+                profileMap.set(uid, {
+                  uid,
+                  displayName: userRecord.displayName || email.split('@')[0] || 'JurisConnect User',
+                  role: 'citizen',
+                  district: 'Dhaka',
+                  email,
+                });
+              }
+            }
+          }
+        } catch {}
+      }
+
+      for (const [uid, profile] of profileMap.entries()) {
+        if (!profile.email) {
           try {
-            const listUsersResult = await auth.listUsers(1000);
-            for (const userRecord of listUsersResult.users) {
-              const uid = userRecord.uid;
-              const email = userRecord.email;
-              if (email) {
-                const existing = profileMap.get(uid);
-                if (existing) {
-                  existing.email = email;
-                } else {
-                  profileMap.set(uid, {
-                    uid,
-                    displayName: userRecord.displayName || email.split('@')[0] || 'JurisConnect User',
-                    role: 'citizen',
-                    district: 'Dhaka',
-                    email,
-                  });
-                }
+            const privSnap = await db.collection('users').doc(uid).collection('private').doc('info').get();
+            if (privSnap.exists) {
+              const privData = privSnap.data();
+              if (privData?.email) {
+                profile.email = privData.email;
               }
             }
           } catch {}
         }
-
-        for (const [uid, profile] of profileMap.entries()) {
-          if (!profile.email) {
-            try {
-              const privSnap = await db.collection('users').doc(uid).collection('private').doc('info').get();
-              if (privSnap.exists) {
-                const privData = privSnap.data();
-                if (privData?.email) {
-                  profile.email = privData.email;
-                }
-              }
-            } catch {}
-          }
-        }
-
-        const docs = Array.from(profileMap.values()).map((u) => ({
-          name: `projects/${encodeURIComponent(projectId)}/databases/${encodeURIComponent(dbId)}/documents/users/${encodeURIComponent(u.uid)}`,
-          fields: {
-            uid: { stringValue: u.uid },
-            displayName: { stringValue: u.displayName },
-            role: { stringValue: u.role },
-            district: { stringValue: u.district },
-            ...(u.specialization ? { specialization: { stringValue: u.specialization } } : {}),
-            ...(u.barCouncilId ? { barCouncilId: { stringValue: u.barCouncilId } } : {}),
-            ...(u.email ? { email: { stringValue: u.email } } : {}),
-          },
-        }));
-
-        return { ok: true as const, docs };
-      } catch (err: unknown) {
-        const errObj = err as { message?: string; status?: number };
-        return {
-          ok: false as const,
-          status: errObj?.status || 500,
-          errBody: errObj?.message || 'Admin SDK list failed',
-        };
-      }
-    }
-
-    try {
-      const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
-        projectId
-      )}/databases/${encodeURIComponent(dbId)}/documents/users?pageSize=300`;
-
-      const res = await fetch(url, {
-        method: 'GET',
-        headers: { Authorization: `Bearer ${idToken}` },
-        signal: AbortSignal.timeout(7000),
-      });
-
-      if (!res.ok) {
-        const errText = await res.text().catch(() => '');
-        return { ok: false as const, status: res.status, errBody: errText };
       }
 
-      const json = (await res.json()) as {
-        documents?: Array<{
-          name?: string;
-          fields?: Record<string, { stringValue?: string }>;
-        }>;
-      };
+      const docs = Array.from(profileMap.values()).map((u) => ({
+        name: `projects/${encodeURIComponent(projectId)}/databases/${encodeURIComponent(dbId)}/documents/users/${encodeURIComponent(u.uid)}`,
+        fields: {
+          uid: { stringValue: u.uid },
+          displayName: { stringValue: u.displayName },
+          role: { stringValue: u.role },
+          district: { stringValue: u.district },
+          ...(u.specialization ? { specialization: { stringValue: u.specialization } } : {}),
+          ...(u.barCouncilId ? { barCouncilId: { stringValue: u.barCouncilId } } : {}),
+          ...(u.email ? { email: { stringValue: u.email } } : {}),
+        },
+      }));
 
-      const docs = json.documents || [];
       return { ok: true as const, docs };
     } catch (err: unknown) {
-      const errObj = err as { message?: string };
+      const errObj = err as { message?: string; status?: number };
       return {
         ok: false as const,
-        status: 502,
-        errBody: errObj?.message || 'Unable to reach Firestore REST API',
+        status: errObj?.status || 500,
+        errBody: errObj?.message || 'Admin SDK list failed',
       };
     }
   };
