@@ -376,10 +376,10 @@ service cloud.firestore {
     // Users & PII-Isolated Private Subcollection
     match /users/{userId} {
       allow get: if isSignedIn() && isValidId(userId) && (
-        request.auth.uid == userId || isDlaoOfficer() || existing().role in ['lawyer', 'mediator', 'dlao', 'case_support']
+        request.auth.uid == userId || isDistrictStaff() || existing().role in ['lawyer', 'mediator', 'dlao', 'case_support']
       );
       allow list: if isSignedIn() && (
-        isAdmin() || isDlaoOfficer() || resource.data.uid == request.auth.uid || resource.data.role in ['lawyer', 'mediator', 'dlao', 'case_support']
+        isDistrictStaff() || resource.data.uid == request.auth.uid || resource.data.role in ['lawyer', 'mediator', 'dlao', 'case_support']
       );
       allow create: if isSignedIn()
         && isValidId(userId)
